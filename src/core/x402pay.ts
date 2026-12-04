@@ -160,7 +160,7 @@ export async function rifyuhPay(opts: PayOptions): Promise<PayResult> {
     matchesPayer: recovered.toLowerCase() === signerAccount.address.toLowerCase(),
     simulatedPreview: !account,
   };
-  if (!account) notes.push("Dry run without a payer key: signature is a preview made with a well-known test key.");
+  if (!account) notes.push("Dry run without a payer key: signature is a preview made with a public throwaway test key.");
 
   let sim: SimulationReport | null = null;
   try {

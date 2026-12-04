@@ -1,10 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: {
-    "/api/**": ["./data/recorded/**"],
-    "/": ["./data/recorded/**"],
-  },
+  // Recordings are bundled into src/core/recorded-bundle.ts, so no runtime file tracing is needed.
 };
 
 export default nextConfig;

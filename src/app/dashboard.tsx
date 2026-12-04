@@ -30,6 +30,7 @@ type Receipt = {
 };
 
 const COLORS: Record<string, string> = { BASE_USDC: "#5ee0b5", BSC_USDC: "#7aa2ff", BSC_USDT: "#f5b942", BSC_USD1: "#c792ea", BSC_U: "#ff6b6b" };
+const shortChain = (c: string) => (c === "BNB Smart Chain" ? "BNB Chain" : c);
 const short = (s: string | null | undefined, n = 6) => (s ? (s.length > 2 * n + 2 ? `${s.slice(0, n + 2)}…${s.slice(-n)}` : s) : "—");
 const usd = (x: number | null | undefined, d = 4) => (x === null || x === undefined ? "—" : `$${x.toFixed(d)}`);
 const millions = (x: number | null | undefined) => (x === null || x === undefined ? "—" : `$${(x / 1e6).toFixed(1)}M`);
@@ -170,7 +171,7 @@ export default function Dashboard() {
           {pf?.options.map((o) => (
             <div key={o.index} className={`opt ${o.verdict === "eligible" ? "good" : "bad"}`}>
               <div className="kicker">option #{o.index}</div>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>{o.symbol} <span style={{ color: "var(--muted)", fontWeight: 400 }}>· {o.chainName}</span></div>
+              <div style={{ fontWeight: 700, fontSize: 16 }}>{o.symbol} <span style={{ color: "var(--muted)", fontWeight: 400 }}>· {shortChain(o.chainName)}</span></div>
               <div className="reasons">{o.methodLabel ?? o.method} · ${o.nominalUsd?.toFixed(2)}</div>
               <div style={{ marginTop: 6 }}><span className={`pill ${o.verdict === "eligible" ? "good" : "bad"}`}>{o.verdict}</span></div>
             </div>
@@ -186,9 +187,13 @@ export default function Dashboard() {
           CMC hourly deviation above {pf?.policy.quoteDeviationMaxBps ?? 50} bps, liquidity below {millions(pf?.policy.minLiquidityUsd ?? 5e6)}, red security findings.
         </p>
         <div className="card" style={{ overflowX: "auto" }}>
-          <table>
+          <table className="scores-table">
+            <colgroup>
+              <col style={{ width: 30 }} /><col style={{ width: 112 }} /><col style={{ width: 92 }} /><col style={{ width: 56 }} /><col style={{ width: 84 }} />
+              <col style={{ width: 142 }} /><col style={{ width: 72 }} /><col style={{ width: 76 }} /><col style={{ width: 84 }} /><col style={{ width: 76 }} /><col style={{ width: 170 }} /><col />
+            </colgroup>
             <thead>
-              <tr><th>#</th><th>Asset</th><th>Method</th><th>Score</th><th style={{ width: 140 }}></th><th>DEX 7d range</th><th>Worst wick</th><th>CMC quotes</th><th>Liquidity</th><th>Holders</th><th>Security (CMC)</th><th>Verdict</th></tr>
+              <tr><th>#</th><th>Asset</th><th>Method</th><th>Score</th><th></th><th>DEX 7d range</th><th>Worst wick</th><th>CMC quotes</th><th>Liquidity</th><th>Holders</th><th>Security (CMC)</th><th>Verdict</th></tr>
             </thead>
             <tbody>
               {ranked.map((o) => {
@@ -197,11 +202,11 @@ export default function Dashboard() {
                 return (
                   <tr key={o.index} className={o === chosen ? "chosen" : o.verdict === "rejected" ? "rejected" : ""}>
                     <td>{o.index}</td>
-                    <td><b>{o.symbol}</b><div className="reasons">{o.chainName}</div></td>
-                    <td className="mono" style={{ fontSize: 12 }}>{o.methodLabel ?? o.method}</td>
+                    <td><b>{o.symbol}</b><div className="reasons">{shortChain(o.chainName)}</div></td>
+                    <td className="mono" style={{ fontSize: 12, overflowWrap: "anywhere" }}>{o.methodLabel ?? o.method}</td>
                     <td className="score">{o.score}</td>
                     <td><div className={`bar ${o.verdict === "rejected" ? "bad" : ""}`}><span style={{ width: `${Math.max(0, Math.min(100, o.score))}%` }} /></div></td>
-                    <td className="mono" style={{ fontSize: 12 }}>{usd(m?.dexLow7d)} – {usd(m?.dexHigh7d)}</td>
+                    <td className="mono nowrap" style={{ fontSize: 12 }}>{usd(m?.dexLow7d)} – {usd(m?.dexHigh7d)}</td>
                     <td>{m?.dexWorstWickBps !== null && m?.dexWorstWickBps !== undefined ? `${Math.round(m.dexWorstWickBps)} bps` : "—"}</td>
                     <td>{m?.quoteWorstDevBps !== null && m?.quoteWorstDevBps !== undefined ? `${Math.round(m.quoteWorstDevBps)} bps` : "—"}</td>
                     <td>{millions(m?.liquidityUsd)}</td>
@@ -281,7 +286,7 @@ export default function Dashboard() {
         <h2>6 · Use it from an agent (MCP)</h2>
         <div className="card">
           <p className="reasons">Remote MCP server (Streamable HTTP): <code>POST /api/mcp</code> · tools: <code>preflight_payment</code>, <code>simulate_payment</code>, <code>verify_receipt</code>. Local stdio: <code>npx tsx src/mcp/stdio.ts</code>.</p>
-          <pre>{`curl -s -X POST ${typeof window !== "undefined" ? window.location.origin : "https://<deployment>"}/api/mcp \\
+          <pre>{`curl -s -X POST ${typeof window !== "undefined" ? window.location.origin : "https://rifyuh.vercel.app"}/api/mcp \\
   -H 'content-type: application/json' -H 'accept: application/json, text/event-stream' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"preflight_payment","arguments":{}}}'`}</pre>
         </div>

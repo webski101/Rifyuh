@@ -55,9 +55,10 @@ export function cmcRateLimited(): boolean {
 async function cmcGet(path: string, params: Record<string, string>, opts: CmcOptions): Promise<unknown | null> {
   const url = `${CMC_PUBLIC_API}${path}?${new URLSearchParams(params)}`;
   const ttl = opts.cacheTtlMs ?? 10 * 60_000;
+  if (opts.live === false) return null;
   const hit = cache.get(url);
   if (hit && Date.now() - hit.at < ttl) return hit.value;
-  if (opts.live === false || cmcRateLimited()) return null;
+  if (cmcRateLimited()) return null;
   const f = opts.fetchImpl ?? fetch;
   try {
     const res = await f(url, {

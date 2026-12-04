@@ -79,3 +79,8 @@ pre { background: #06080d; border: 1px solid var(--line); border-radius: 10px; p
 .spark { width: 100%; height: 220px; }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-top: 6px; }
 .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.scores-table { table-layout: fixed; min-width: 1040px; }
+.scores-table td, .scores-table th { overflow-wrap: anywhere; }
+.scores-table { min-width: 1100px; }
+.scores-table td, .scores-table th { overflow-wrap: normal; word-break: normal; }
+.nowrap, .scores-table .mono { white-space: nowrap; }

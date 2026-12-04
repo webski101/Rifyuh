@@ -1,6 +1,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync } from "node:zlib";
+import { RECORDED_BUNDLE_GZ } from "./recorded-bundle";
+
+let bundled: Record<string, unknown> | null = null;
+function bundledRecordings(): Record<string, unknown> {
+  if (!bundled) {
+    try {
+      bundled = JSON.parse(gunzipSync(Buffer.from(RECORDED_BUNDLE_GZ, "base64")).toString("utf8"));
+    } catch {
+      bundled = {};
+    }
+  }
+  return bundled!;
+}
 
 export interface RecordedEntry {
   url: string;
@@ -30,16 +44,15 @@ export function dataDir(): string {
 export function readRecorded(name: string): RecordedEntry | null {
   const p = path.join(dataDir(), "snapshots", `${name}.json`);
   try {
-    return JSON.parse(fs.readFileSync(p, "utf8")) as RecordedEntry;
-  } catch {
-    return null;
-  }
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf8")) as RecordedEntry;
+  } catch {}
+  return (bundledRecordings()[`snapshots/${name}.json`] as RecordedEntry | undefined) ?? null;
 }
 
 export function readRecordedRaw(rel: string): unknown | null {
   try {
-    return JSON.parse(fs.readFileSync(path.join(dataDir(), rel), "utf8"));
-  } catch {
-    return null;
-  }
+    const p = path.join(dataDir(), rel);
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf8"));
+  } catch {}
+  return bundledRecordings()[rel] ?? null;
 }

@@ -10,8 +10,8 @@ and only then signs. Every payment produces a tamper-evident receipt you can ver
 
 Built for the CoinMarketCap **Build with CMC: API Hackathon** (Round 2), track *AI Agents & Automation*.
 
-- Live dashboard: _see repo About / deployment_
-- MCP server (remote, read-only): `POST https://<deployment>/api/mcp`
+- Live dashboard: https://rifyuh.vercel.app
+- MCP server (remote, read-only): `POST https://rifyuh.vercel.app/api/mcp`
 
 ---
 
