@@ -23,7 +23,7 @@ function fakeFetch(calls: string[]): typeof fetch {
 describe("payment flow", () => {
   it("dry run never resends a payment and yields a verifiable receipt", async () => {
     const calls: string[] = [];
-    const r = await rifyuhPay({ url: "https://example.test/x402", fetchImpl: fakeFetch(calls) });
+    const r = await rifyuhPay({ url: "https://example.test/x402", fetchImpl: fakeFetch(calls), cmc: { live: false }, simulate: false });
     expect(calls).toEqual(["unpaid"]);
     expect(r.receipt.mode).toBe("dry-run");
     expect(r.receipt.payment.chain).toBe("eip155:8453");
@@ -38,6 +38,8 @@ describe("payment flow", () => {
     const r = await rifyuhPay({
       url: "https://example.test/x402",
       fetchImpl: fakeFetch(calls),
+      cmc: { live: false },
+      simulate: false,
       execute: true,
       privateKey: "0x7a3f9c1e5b2d8a4f6c0e9b7d5a3f1c8e2d4b6a8f0c2e4a6b8d0f2a4c6e8b0d2a",
       ledger,

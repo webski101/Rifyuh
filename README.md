@@ -22,7 +22,7 @@ Built for the CoinMarketCap **Build with CMC: API Hackathon** (Round 2), track *
 | 2 | Base | USDC | eip3009 | **83** | ✅ **chosen** | worst 7d DEX wick 10 bps, CMC hourly quotes within 5 bps, $168M liquidity, gasless |
 | 3 | BSC | USDC | permit2-exact | 78 | eligible, 2nd | solid peg; Permit2 needs an on-chain approval (gas) |
 | 6 | BSC | USDT | permit2-exact | 74 | eligible, 3rd | mintable flag; Permit2 |
-| 1 | BSC | U | eip3009 | 47.5 | ❌ rejected | DEX traded at **$0.9805** (2026-12-03 20:00 UTC) and up to $1.0183, 195 bps off $1 |
+| 1 | BSC | U | eip3009 | 47.5 | ❌ rejected | DEX traded at **$0.9805** (2026-12-03 20:00 UTC) and up to $1.0183, 195 bps off $1; spot **$0.9918** at 01:09 UTC on 12-04 |
 | 5 | BSC | USD1 | eip3009 | 28.2 | ❌ rejected | DEX wick to **$0.9335** (2026-11-28 07:00 UTC); CMC hourly price 131 bps off $1 |
 
 (Permit2 variants of U and USD1 are also rejected. Numbers change as live CMC data refreshes.)
@@ -124,6 +124,7 @@ they never load a private key and never send a payment.
 - **Pre-sign simulation**: on-chain EIP-712 domain vs the menu's domain, payer balance, nonce state, and an `eth_call`
   of `transferWithAuthorization` with the signature.
 - **No keys client-side**: the web app and remote MCP have no key; keys are read only by the local CLI from `.secrets/`.
+- **Spot band**: an asset trading outside the ±50 bps band *right now* is rejected even if its 7d history looks calm.
 - **Permit2**: CMC labels Permit2 options `permit2-exact`; some SDKs treat any label other than `permit2` as EIP-3009.
   Rifyuh normalises the label and scores Permit2 lower because it needs a prior on-chain approval.
 
@@ -134,6 +135,10 @@ they never load a private key and never send a payment.
 - `/v1/dex/holders/count` needs `tokenAddress` (not `address`), otherwise 400 / error 4002.
 - CMC's security/detail returned no scan for Binance-Peg USDC on BSC (`exist: false`).
 - The 402 menu omits token decimals; Rifyuh uses on-chain decimals (CMC dex/token `dec` agrees).
+- Keyless `quotes/historical` sometimes returned only ~10 recent hourly points even with a 7-day window.
+  Rifyuh checks how much time the live series covers and uses the 7-day recording when it is shorter.
+- CMC's overall `securityLevel` can disagree with its own findings (U is labelled "safe" while its scan lists
+  blacklist, pausable, mintable and upgradeable). Rifyuh scores the individual findings.
 
 ## Project layout
 
@@ -149,3 +154,10 @@ tests/         vitest
 ## License
 
 MIT
+
+## Receipts
+
+- `docs/dry-run-receipt.json`: a dry run against CMC's live x402 with the throwaway payer
+  `0xc355A47bf686BA1C5999bC8059e90E6079537C1a`. It contains the EIP-3009 typed data, a signature that recovers to the payer,
+  the on-chain simulation (domain matches; balance 0 because the payer is not funded yet) and the receipt hash.
+  Verify with `npm run verify -- docs/dry-run-receipt.json`.

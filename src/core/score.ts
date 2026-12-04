@@ -141,6 +141,13 @@ export function scoreOption(o: PaymentOption, m: PegMetrics | null, policy: Poli
       const pts = clamp(10 * (1 - m.spotDevBps / 50), 0, 10);
       peg += pts;
       components.push({ id: "spot", label: "Spot peg", points: r1(pts), max: 10, detail: `now $${fmt(m.spot, 5)} (${Math.round(m.spotDevBps)} bps off $1)` });
+      if (m.spotDevBps > policy.dexWickBandBps) {
+        reasons.push({
+          rule: "spot_band",
+          kind: "hard_reject",
+          message: `trading at $${fmt(m.spot)} right now, ${Math.round(m.spotDevBps)} bps off $1; outside the ±${policy.dexWickBandBps} bps band`,
+        });
+      }
     }
     // liquidity
     if (m.liquidityUsd !== null) {

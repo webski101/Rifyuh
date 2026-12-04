@@ -225,10 +225,21 @@ export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}):
     const byId = (hRecAll.data as Record<string, unknown>)[String(asset.cmcId)];
     if (byId) hRec = { data: byId };
   }
-  const hBody = hLive ?? hRec;
-  if (hBody) {
-    hourly = parseHistorical(hBody);
-    (hLive ? source.live : source.recorded).push("/v3/cryptocurrency/quotes/historical");
+  // Keyless access without a plan sometimes returns only ~10 recent hourly points even when a 7d
+  // window is requested. Use live only if it covers most of the window; otherwise use the recording.
+  const liveHourly = hLive ? parseHistorical(hLive) : [];
+  const recHourly = hRec ? parseHistorical(hRec) : [];
+  const spanH = (xs: { ts: number }[]) => (xs.length > 1 ? (Math.max(...xs.map((x) => x.ts)) - Math.min(...xs.map((x) => x.ts))) / 3_600_000 : 0);
+  if (liveHourly.length && spanH(liveHourly) >= 6 * 24) {
+    hourly = liveHourly;
+    source.live.push("/v3/cryptocurrency/quotes/historical");
+  } else if (recHourly.length) {
+    hourly = recHourly;
+    source.recorded.push("/v3/cryptocurrency/quotes/historical");
+    if (liveHourly.length) source.notes.push(`live quotes/historical covered only ${Math.round(spanH(liveHourly))}h; used 7d recording`);
+  } else if (liveHourly.length) {
+    hourly = liveHourly;
+    source.live.push("/v3/cryptocurrency/quotes/historical");
   } else source.missing.push("/v3/cryptocurrency/quotes/historical");
 
   const tok = bodies.token ? parseDexToken(bodies.token) : null;

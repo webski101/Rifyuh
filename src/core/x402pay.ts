@@ -5,6 +5,7 @@ import type { ChainKey } from "./chains";
 import { buildEip3009, recoverSigner, signEip3009, simulateEip3009, type SimulationReport, type TypedDataBundle } from "./eip3009";
 import { SpendLedger } from "./ledger";
 import { preflight, type PreflightResult } from "./preflight";
+import type { CmcOptions } from "./cmc";
 import { explorerTx, hashReceipt, type Receipt } from "./receipt";
 
 export interface PayOptions {
@@ -18,6 +19,10 @@ export interface PayOptions {
   ledger?: SpendLedger;
   fetchImpl?: typeof fetch;
   policy?: PreflightResult["policy"];
+  /** CMC data options (e.g. { live: false } to use recordings) */
+  cmc?: CmcOptions;
+  /** run read-only on-chain simulation (default true) */
+  simulate?: boolean;
 }
 
 export interface PayResult {
@@ -88,7 +93,7 @@ export async function rifyuhPay(opts: PayOptions): Promise<PayResult> {
   if (hdr) challenge = decodeChallenge(hdr);
   else challenge = decodeChallenge(await first.text());
 
-  const pf = await preflight({ challenge, policy: opts.policy });
+  const pf = await preflight({ challenge, policy: opts.policy, cmc: opts.cmc });
   const ledger = opts.ledger ?? new SpendLedger(null);
   const options = parseChallenge(challenge, { pinnedPayTo: pf.policy.pinnedPayTo });
   const chosen = pf.decision.optionIndex !== null ? options[pf.decision.optionIndex] : null;
@@ -163,16 +168,19 @@ export async function rifyuhPay(opts: PayOptions): Promise<PayResult> {
   if (!account) notes.push("Dry run without a payer key: signature is a preview made with a public throwaway test key.");
 
   let sim: SimulationReport | null = null;
-  try {
-    sim = await simulateEip3009(td, chosen.network as ChainKey, signature);
-  } catch (e) {
-    notes.push(`simulation unavailable: ${(e as Error).message}`);
-  }
+  if (opts.simulate !== false) {
+    try {
+      sim = await simulateEip3009(td, chosen.network as ChainKey, signature);
+    } catch (e) {
+      notes.push(`simulation unavailable: ${(e as Error).message}`);
+    }
+  } else notes.push("on-chain simulation skipped");
   receipt.simulation = sim;
 
   if (opts.execute) {
     if (!account) throw new Error("execute=true requires a payer private key");
     if (!receipt.signature.matchesPayer) throw new Error("signature does not recover to payer; refusing to send");
+    if (!sim) throw new Error("on-chain simulation is required before sending a real payment");
     if (sim && sim.checks.some((c) => c.ok === false)) {
       notes.push("Simulation reported a failing check; refusing to send payment.");
       receipt.mode = "dry-run";

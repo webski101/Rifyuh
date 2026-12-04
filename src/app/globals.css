@@ -84,3 +84,14 @@ pre { background: #06080d; border: 1px solid var(--line); border-radius: 10px; p
 .scores-table { min-width: 1100px; }
 .scores-table td, .scores-table th { overflow-wrap: normal; word-break: normal; }
 .nowrap, .scores-table .mono { white-space: nowrap; }
+.table-card { overflow-x: auto; }
+.scores-table { min-width: 1120px; }
+@media (max-width: 1240px) { .scores-table .bar { min-width: 40px; } }
+.scores-table th, .scores-table td { padding: 10px 8px; }
+.method-cell { font-size: 12px; overflow-wrap: anywhere; padding-right: 12px !important; }
+.scores-table td.method-cell { padding-right: 14px !important; }
+.scores-table td.method-cell span { display: inline-block; max-width: 100%; }
+.table-card { overflow-x: auto; scrollbar-width: thin; scrollbar-color: #2a3148 transparent; }
+.table-card::-webkit-scrollbar { height: 6px; }
+.table-card::-webkit-scrollbar-thumb { background: #2a3148; border-radius: 3px; }
+.table-card::-webkit-scrollbar-track { background: transparent; }

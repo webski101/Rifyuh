@@ -39,13 +39,15 @@ function PegChart({ series, band }: { series: Series[]; band: number }) {
   const W = 1100, H = 240, padL = 52, padR = 12, padT = 12, padB = 26;
   const all = series.flatMap((s) => s.candles.flatMap((c) => [c.low, c.high])).filter((v) => Number.isFinite(v));
   if (!all.length) return <div className="reasons">No candle data.</div>;
-  const lo = Math.min(...all, 1 - band / 1e4) - 0.004;
-  const hi = Math.max(...all, 1 + band / 1e4) + 0.004;
+  // Fixed display window so one deep wick (USD1 $0.9335) doesn't flatten every other line; out-of-window points are marked.
+  const lo = 0.975;
+  const hi = 1.022;
   const ts = series.flatMap((s) => s.candles.map((c) => c.t));
   const t0 = Math.min(...ts), t1 = Math.max(...ts);
   const x = (t: number) => padL + ((t - t0) / Math.max(1, t1 - t0)) * (W - padL - padR);
   const y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (H - padT - padB);
-  const yTicks = [lo + 0.004, 1 - band / 1e4, 1, 1 + band / 1e4, hi - 0.004].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+  const yTicks = [0.98, 1 - band / 1e4, 1, 1 + band / 1e4, 1.02].filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
+  const yc = (v: number) => y(Math.max(lo, Math.min(hi, v)));
   const days: number[] = [];
   for (let t = Math.ceil(t0 / 864e5) * 864e5; t <= t1; t += 864e5) days.push(t);
   return (
@@ -63,7 +65,10 @@ function PegChart({ series, band }: { series: Series[]; band: number }) {
       {series.map((s) => (
         <g key={s.assetId} stroke={COLORS[s.assetId] ?? "#fff"} strokeWidth={1.6} opacity={0.85}>
           {s.candles.map((c, i) => (
-            <line key={i} x1={x(c.t)} x2={x(c.t)} y1={y(c.high)} y2={y(Math.max(c.low, lo))} />
+            <g key={i}>
+              <line x1={x(c.t)} x2={x(c.t)} y1={yc(c.high)} y2={yc(c.low)} />
+              {c.low < lo && <text x={x(c.t)} y={H - padB - 4} textAnchor="middle" fontSize="10" fill={COLORS[s.assetId]} stroke="none">▼ ${c.low.toFixed(4)}</text>}
+            </g>
           ))}
         </g>
       ))}
@@ -183,13 +188,13 @@ export default function Dashboard() {
         <h2>2 · Safety scores from CoinMarketCap data</h2>
         <p className="sub">
           Score = peg stability (0–60: DEX 7d wicks, CMC hourly quotes, spot) + liquidity (0–15) + contract risk (0–15) + payment rails (0–10).
-          Hard rules reject an option regardless of score: unsupported scheme, unpinned receiver, unknown asset, over the per-call cap, DEX wick outside ±{pf?.policy.dexWickBandBps ?? wick} bps,
+          Hard rules reject an option regardless of score: unsupported scheme, unpinned receiver, unknown asset, over the per-call cap, DEX wick outside ±{pf?.policy.dexWickBandBps ?? wick} bps, spot outside the band right now,
           CMC hourly deviation above {pf?.policy.quoteDeviationMaxBps ?? 50} bps, liquidity below {millions(pf?.policy.minLiquidityUsd ?? 5e6)}, red security findings.
         </p>
-        <div className="card" style={{ overflowX: "auto" }}>
+        <div className="table-card">
           <table className="scores-table">
             <colgroup>
-              <col style={{ width: 30 }} /><col style={{ width: 112 }} /><col style={{ width: 92 }} /><col style={{ width: 56 }} /><col style={{ width: 84 }} />
+              <col style={{ width: 30 }} /><col style={{ width: 112 }} /><col style={{ width: 92 }} /><col style={{ width: 64 }} /><col style={{ width: 84 }} />
               <col style={{ width: 142 }} /><col style={{ width: 72 }} /><col style={{ width: 76 }} /><col style={{ width: 84 }} /><col style={{ width: 76 }} /><col style={{ width: 170 }} /><col />
             </colgroup>
             <thead>
@@ -203,14 +208,23 @@ export default function Dashboard() {
                   <tr key={o.index} className={o === chosen ? "chosen" : o.verdict === "rejected" ? "rejected" : ""}>
                     <td>{o.index}</td>
                     <td><b>{o.symbol}</b><div className="reasons">{shortChain(o.chainName)}</div></td>
-                    <td className="mono" style={{ fontSize: 12, overflowWrap: "anywhere" }}>{o.methodLabel ?? o.method}</td>
-                    <td className="score">{o.score}</td>
+                    <td className="mono method-cell">
+                      {o.method}
+                      {o.methodLabel && o.methodLabel !== o.method && (
+                        <div className="reasons" style={{ fontSize: 10.5 }}>
+                          labelled
+                          <br />
+                          “{o.methodLabel}”
+                        </div>
+                      )}
+                    </td>
+                    <td className="score nowrap">{o.score}</td>
                     <td><div className={`bar ${o.verdict === "rejected" ? "bad" : ""}`}><span style={{ width: `${Math.max(0, Math.min(100, o.score))}%` }} /></div></td>
                     <td className="mono nowrap" style={{ fontSize: 12 }}>{usd(m?.dexLow7d)} – {usd(m?.dexHigh7d)}</td>
-                    <td>{m?.dexWorstWickBps !== null && m?.dexWorstWickBps !== undefined ? `${Math.round(m.dexWorstWickBps)} bps` : "—"}</td>
-                    <td>{m?.quoteWorstDevBps !== null && m?.quoteWorstDevBps !== undefined ? `${Math.round(m.quoteWorstDevBps)} bps` : "—"}</td>
-                    <td>{millions(m?.liquidityUsd)}</td>
-                    <td>{m?.holders ? `${(m.holders / 1e6).toFixed(2)}M` : "—"}</td>
+                    <td className="nowrap">{m?.dexWorstWickBps !== null && m?.dexWorstWickBps !== undefined ? `${Math.round(m.dexWorstWickBps)} bps` : "—"}</td>
+                    <td className="nowrap">{m?.quoteWorstDevBps !== null && m?.quoteWorstDevBps !== undefined ? `${Math.round(m.quoteWorstDevBps)} bps` : "—"}</td>
+                    <td className="nowrap">{millions(m?.liquidityUsd)}</td>
+                    <td className="nowrap">{m?.holders ? `${(m.holders / 1e6).toFixed(2)}M` : "—"}</td>
                     <td className="reasons">{m ? (m.securityHits.length ? m.securityHits.join("; ") : m.securityLevel === "unknown" ? "no CMC scan" : "none") : "—"}</td>
                     <td>
                       <span className={`pill ${o.verdict === "eligible" ? "good" : "bad"}`}>{o === chosen ? "✓ chosen" : o.verdict}</span>
