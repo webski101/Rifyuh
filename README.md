@@ -80,7 +80,9 @@ scan lists blacklist, pausable, mintable and upgradeable, and CMC labels Base US
 3. **Bundled recordings** of real CMC responses in `data/recorded/snapshots/` (each file stores the URL and the time it
    was recorded).
 
-Responses are cached for 10 minutes and identical concurrent requests are merged into one call (the Pro plan allows
+Responses are cached for 10 minutes per server instance, and on Vercel also in Next's shared Data Cache across
+instances (3 hours for historical/security data, 30 minutes for dex/token spot data). Query times are rounded to the
+hour so cache keys stay stable. Identical concurrent requests are merged into one call (the Pro plan allows
 50 requests/minute). The output and UI label every data point *live (Pro API)*, *live (keyless)* or *recorded*.
 `quotes/historical` is requested once for all four CMC ids and split per asset.
 
