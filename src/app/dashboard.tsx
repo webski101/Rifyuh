@@ -176,7 +176,7 @@ export default function Dashboard() {
           {pf?.options.map((o) => (
             <div key={o.index} className={`opt ${o.verdict === "eligible" ? "good" : "bad"}`}>
               <div className="kicker">option #{o.index}</div>
-              <div style={{ fontWeight: 700, fontSize: 16 }}>{o.symbol} <span style={{ color: "var(--muted)", fontWeight: 400 }}>· {shortChain(o.chainName)}</span></div>
+              <div style={{ fontWeight: 700, fontSize: 16 }}>{o.symbol}<span style={{ display: "block", color: "var(--muted)", fontWeight: 400, fontSize: 12.5, marginTop: 2 }}>{shortChain(o.chainName)}</span></div>
               <div className="reasons">{o.methodLabel ?? o.method} · ${o.nominalUsd?.toFixed(2)}</div>
               <div style={{ marginTop: 6 }}><span className={`pill ${o.verdict === "eligible" ? "good" : "bad"}`}>{o.verdict}</span></div>
             </div>
