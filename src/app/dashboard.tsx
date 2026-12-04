@@ -18,9 +18,10 @@ type Preflight = {
   decision: { status: "pay" | "refuse"; optionIndex: number | null; headline: string; why: string[] };
   options: Option[];
   ranking: number[];
-  dataSources: { assetId: string; live: string[]; recorded: string[]; missing: string[]; recordedAt: string | null }[];
+  dataSources: { assetId: string; live: string[]; recorded: string[]; missing: string[]; recordedAt: string | null; via?: { pro: string[]; keyless: string[] } }[];
+  cmcAccess?: { keyConfigured: boolean; pro: number; keyless: number; recorded: number };
 };
-type Series = { assetId: string; label: string; candles: { t: number; low: number; high: number }[]; quotes: { t: number; p: number }[]; live: string[] };
+type Series = { assetId: string; label: string; candles: { t: number; low: number; high: number }[]; quotes: { t: number; p: number }[]; live: string[]; via?: { pro: string[]; keyless: string[] } };
 type Receipt = {
   mode: string; createdAt: string; payment: Record<string, string | number | null>;
   signature: { value: string; recoveredSigner: string | null; matchesPayer: boolean | null; simulatedPreview: boolean };
@@ -163,7 +164,7 @@ export default function Dashboard() {
           )}
           <ul className="why">{pf?.decision.why.map((w, i) => <li key={i}>{w}</li>)}</ul>
           <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <span className={`pill ${liveCount ? "live" : ""}`}>{liveCount} live CMC responses</span>
+            <span className={`pill ${liveCount ? "live" : ""}`}>{liveCount} live CMC responses{pf?.cmcAccess && liveCount ? ` (${pf.cmcAccess.pro} via Pro API key, ${pf.cmcAccess.keyless} keyless)` : ""}</span>
             <span className="pill">{recCount} recorded CMC responses</span>
           </div>
         </div>
@@ -259,7 +260,7 @@ export default function Dashboard() {
         <p className="sub">Hourly high–low from CoinMarketCap <code>/v1/k-line/candles</code> for each payment token on its own chain. The shaded band is the policy&apos;s ±{wick} bps.</p>
         <div className="card">
           <PegChart series={series} band={wick} />
-          <div className="legend">{series.map((s) => <span key={s.assetId}><i style={{ background: COLORS[s.assetId] }} />{s.label}{s.live.includes("/v1/k-line/candles") ? " (live)" : " (recorded)"}</span>)}</div>
+          <div className="legend">{series.map((s) => <span key={s.assetId}><i style={{ background: COLORS[s.assetId] }} />{s.label}{s.live.includes("/v1/k-line/candles") ? ` (live${s.via?.pro.includes("/v1/k-line/candles") ? ", Pro API" : ""})` : " (recorded)"}</span>)}</div>
         </div>
       </div>
 

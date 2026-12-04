@@ -3,6 +3,15 @@ import { CMC_PLATFORM } from "./chains";
 import { readRecorded, type RecordedEntry } from "./recorded";
 
 export const CMC_PUBLIC_API = "https://pro-api.coinmarketcap.com/public-api";
+export const CMC_PRO_API = "https://pro-api.coinmarketcap.com";
+
+/** Server-side only. Never sent to the browser. */
+export function cmcApiKey(): string | null {
+  const k = process.env.CMC_API_KEY;
+  return k && k.trim() ? k.trim() : null;
+}
+
+export type AccessMode = "pro" | "keyless";
 
 export interface AssetSnapshot {
   assetId: AssetId;
@@ -20,7 +29,7 @@ export interface AssetSnapshot {
   candles: { ts: number; high: number; low: number; close: number }[];
   hourly: { ts: number; price: number }[];
   /** where each piece came from */
-  source: { live: string[]; recorded: string[]; missing: string[]; notes: string[] };
+  source: { live: string[]; recorded: string[]; missing: string[]; notes: string[]; via: { pro: string[]; keyless: string[] } };
   recordedAt: string | null;
 }
 
@@ -36,7 +45,7 @@ export interface SecuritySummary {
 type FetchLike = typeof fetch;
 
 export interface CmcOptions {
-  /** try live keyless CMC first (default true) */
+  /** try live CMC first (default true) */
   live?: boolean;
   fetchImpl?: FetchLike;
   timeoutMs?: number;
@@ -52,36 +61,69 @@ export function cmcRateLimited(): boolean {
   return Date.now() < rateLimitedUntil;
 }
 
-async function cmcGet(path: string, params: Record<string, string>, opts: CmcOptions): Promise<unknown | null> {
-  const url = `${CMC_PUBLIC_API}${path}?${new URLSearchParams(params)}`;
+const cooldown: Record<AccessMode, number> = { pro: 0, keyless: 0 };
+
+function usable(res: Response, body: { status?: { error_code?: string | number } } | null): boolean {
+  if (res.status === 429) return false;
+  if (!res.ok) return false;
+  const code = String(body?.status?.error_code ?? "0");
+  // 1022 = anonymous limit, 1008/1009/1010/1011 = key/plan limits
+  if (code !== "0") return false;
+  return true;
+}
+
+/** One HTTP GET against a CMC base; null on any failure. Never logs the key. */
+const inflight = new Map<string, Promise<unknown | null>>();
+
+async function cmcFetch(base: string, path: string, params: Record<string, string>, mode: AccessMode, opts: CmcOptions): Promise<unknown | null> {
+  const url = `${base}${path}?${new URLSearchParams(params)}`;
+  const cacheKey = `${mode}:${url}`;
   const ttl = opts.cacheTtlMs ?? 10 * 60_000;
-  if (opts.live === false) return null;
-  const hit = cache.get(url);
+  const hit = cache.get(cacheKey);
   if (hit && Date.now() - hit.at < ttl) return hit.value;
-  if (cmcRateLimited()) return null;
+  if (Date.now() < cooldown[mode]) return null;
+  const pending = inflight.get(cacheKey);
+  if (pending) return pending;
+  const p = cmcFetchOnce(url, cacheKey, mode, opts).finally(() => inflight.delete(cacheKey));
+  inflight.set(cacheKey, p);
+  return p;
+}
+
+async function cmcFetchOnce(url: string, cacheKey: string, mode: AccessMode, opts: CmcOptions): Promise<unknown | null> {
+  const headers: Record<string, string> = { accept: "application/json" };
+  if (mode === "pro") {
+    const key = cmcApiKey();
+    if (!key) return null;
+    headers["X-CMC_PRO_API_KEY"] = key;
+  }
   const f = opts.fetchImpl ?? fetch;
   try {
-    const res = await f(url, {
-      headers: { accept: "application/json" },
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 6000),
-    });
-    if (res.status === 429) {
-      rateLimitedUntil = Date.now() + 60_000;
+    const res = await f(url, { headers, signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
+    const body = (await res.json().catch(() => null)) as { status?: { error_code?: string | number } } | null;
+    if (!usable(res, body)) {
+      if (res.status === 429 || String(body?.status?.error_code ?? "") === "1022") cooldown[mode] = Date.now() + 60_000;
       return null;
     }
-    if (!res.ok) return null;
-    const body = (await res.json()) as { status?: { error_code?: string | number } };
-    const code = String(body?.status?.error_code ?? "0");
-    if (code === "1022") {
-      rateLimitedUntil = Date.now() + 60_000;
-      return null;
-    }
-    if (code !== "0") return null;
-    cache.set(url, { at: Date.now(), value: body });
+    cache.set(cacheKey, { at: Date.now(), value: body });
     return body;
   } catch {
     return null;
   }
+}
+
+/**
+ * Live CMC call: Pro API with CMC_API_KEY when configured (no anonymous rate limits), then the
+ * keyless /public-api mirror. Returns which access mode answered.
+ */
+async function cmcGet(path: string, params: Record<string, string>, opts: CmcOptions): Promise<{ body: unknown; via: AccessMode } | null> {
+  if (opts.live === false) return null;
+  if (cmcApiKey()) {
+    const pro = await cmcFetch(CMC_PRO_API, path, params, "pro", opts);
+    if (pro) return { body: pro, via: "pro" };
+  }
+  const kl = await cmcFetch(CMC_PUBLIC_API, path, params, "keyless", opts);
+  if (kl) return { body: kl, via: "keyless" };
+  return null;
 }
 
 function pickData(body: unknown): unknown {
@@ -152,8 +194,12 @@ export function parseCandles(body: unknown) {
     .filter((c) => Number.isFinite(c.high) && Number.isFinite(c.low) && c.high > 0);
 }
 
-export function parseHistorical(body: unknown) {
-  const d = pickData(body) as Record<string, unknown> | null;
+export function parseHistorical(body: unknown, id?: number) {
+  let d = pickData(body) as Record<string, unknown> | null;
+  // Batched pro responses are keyed by id: { data: { "3408": { quotes: [...] } } }
+  if (d && id !== undefined && !(Array.isArray(d.quotes)) && d[String(id)] && typeof d[String(id)] === "object") {
+    d = d[String(id)] as Record<string, unknown>;
+  }
   const q = (d?.quotes ?? []) as Record<string, unknown>[];
   return q
     .map((x) => {
@@ -189,15 +235,16 @@ export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}):
     },
   } as const;
 
-  const source: AssetSnapshot["source"] = { live: [], recorded: [], missing: [], notes: [] };
+  const source: AssetSnapshot["source"] = { live: [], recorded: [], missing: [], notes: [], via: { pro: [], keyless: [] } };
   const bodies: Record<string, unknown> = {};
   let recordedAt: string | null = null;
   await Promise.all(
     Object.entries(specs).map(async ([k, s]) => {
       const live = await cmcGet(s.path, s.params as Record<string, string>, opts);
       if (live) {
-        bodies[k] = live;
+        bodies[k] = live.body;
         source.live.push(s.path);
+        source.via[live.via].push(s.path);
         return;
       }
       const rec = readRecorded(s.rec);
@@ -213,12 +260,13 @@ export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}):
   // hourly quotes for the peg (7d) — keyed by CMC crypto id
   let hourly: { ts: number; price: number }[] = [];
   const hParams = {
-    id: String(asset.cmcId),
+    id: [...new Set(ASSETS.map((a) => a.cmcId))].sort((a, b) => a - b).join(","),
     time_start: new Date(now - 7 * day).toISOString(),
     time_end: new Date(now).toISOString(),
     interval: "1h",
   };
-  const hLive = await cmcGet("/v3/cryptocurrency/quotes/historical", hParams, opts);
+  const hLiveRes = await cmcGet("/v3/cryptocurrency/quotes/historical", hParams, opts);
+  const hLive = hLiveRes?.body ?? null;
   const hRecAll = recordedBody(readRecorded(`quotes-historical-all`)) as Record<string, unknown> | null;
   let hRec: unknown = null;
   if (hRecAll && hRecAll.data && typeof hRecAll.data === "object") {
@@ -227,12 +275,13 @@ export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}):
   }
   // Keyless access without a plan sometimes returns only ~10 recent hourly points even when a 7d
   // window is requested. Use live only if it covers most of the window; otherwise use the recording.
-  const liveHourly = hLive ? parseHistorical(hLive) : [];
+  const liveHourly = hLive ? parseHistorical(hLive, asset.cmcId) : [];
   const recHourly = hRec ? parseHistorical(hRec) : [];
   const spanH = (xs: { ts: number }[]) => (xs.length > 1 ? (Math.max(...xs.map((x) => x.ts)) - Math.min(...xs.map((x) => x.ts))) / 3_600_000 : 0);
   if (liveHourly.length && spanH(liveHourly) >= 6 * 24) {
     hourly = liveHourly;
     source.live.push("/v3/cryptocurrency/quotes/historical");
+    if (hLiveRes) source.via[hLiveRes.via].push("/v3/cryptocurrency/quotes/historical");
   } else if (recHourly.length) {
     hourly = recHourly;
     source.recorded.push("/v3/cryptocurrency/quotes/historical");
@@ -240,6 +289,7 @@ export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}):
   } else if (liveHourly.length) {
     hourly = liveHourly;
     source.live.push("/v3/cryptocurrency/quotes/historical");
+    if (hLiveRes) source.via[hLiveRes.via].push("/v3/cryptocurrency/quotes/historical");
   } else source.missing.push("/v3/cryptocurrency/quotes/historical");
 
   const tok = bodies.token ? parseDexToken(bodies.token) : null;

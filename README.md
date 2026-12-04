@@ -12,6 +12,7 @@ Built for the CoinMarketCap **Build with CMC: API Hackathon** (Round 2), track *
 
 - Live dashboard: https://rifyuh.vercel.app
 - MCP server (remote, read-only): `POST https://rifyuh.vercel.app/api/mcp`
+- Source: https://github.com/webski101/Rifyuh
 
 ---
 
@@ -72,9 +73,16 @@ scan lists blacklist, pausable, mintable and upgradeable, and CMC labels Base US
 | `GET /public-api/v1/k-line/candles?platform&address&interval=1h` | 7d hourly DEX highs/lows (wicks) |
 | `GET /public-api/v3/cryptocurrency/quotes/historical?id&interval=1h` | 7d hourly aggregate prices (peg) |
 
-All `/public-api` calls are **keyless**. Responses are cached for 10 minutes; on HTTP 429 / error 1022 Rifyuh
-falls back to bundled recordings of real CMC responses in `data/recorded/snapshots/` (each file stores the URL and
-the time it was recorded) and marks every data point as *live* or *recorded* in the output and the UI.
+**Access order for every data call:**
+1. **CMC Pro API** (`https://pro-api.coinmarketcap.com/...` with `X-CMC_PRO_API_KEY`) when `CMC_API_KEY` is set
+   (server-side env var only; never exposed to the browser).
+2. **Keyless** mirror (`https://pro-api.coinmarketcap.com/public-api/...`) if the Pro call fails or no key is set.
+3. **Bundled recordings** of real CMC responses in `data/recorded/snapshots/` (each file stores the URL and the time it
+   was recorded).
+
+Responses are cached for 10 minutes and identical concurrent requests are merged into one call (the Pro plan allows
+50 requests/minute). The output and UI label every data point *live (Pro API)*, *live (keyless)* or *recorded*.
+`quotes/historical` is requested once for all four CMC ids and split per asset.
 
 ## Proof of real API calls
 
@@ -131,7 +139,11 @@ they never load a private key and never send a payment.
 ## API friction notes
 
 - The keyless `/public-api` returns **429 / error 1022** after bursts of anonymous calls; Rifyuh caches and ships recordings.
-- `/v2/cryptocurrency/ohlcv/historical` needs an API key (403 / error 1005) on keyless access; k-line candles and quotes/historical cover the peg instead.
+  Setting `CMC_API_KEY` switches live calls to the Pro API, which removed the 429s on the Vercel deployment.
+- `/v2/cryptocurrency/ohlcv/historical` is not available on keyless access (403 / error 1005), and the current Pro plan
+  does not support it either (error 1006). K-line candles and quotes/historical cover the peg instead.
+- The Pro plan (checked with `/v1/key/info`): 15,000 credits/month, 50 requests/minute. A full preflight uses about
+  21 Pro requests, cached for 10 minutes.
 - `/v1/dex/holders/count` needs `tokenAddress` (not `address`), otherwise 400 / error 4002.
 - CMC's security/detail returned no scan for Binance-Peg USDC on BSC (`exist: false`).
 - The 402 menu omits token decimals; Rifyuh uses on-chain decimals (CMC dex/token `dec` agrees).
@@ -151,13 +163,13 @@ data/recorded/ real CMC 402 menu and CMC data snapshots
 tests/         vitest
 ```
 
-## License
-
-MIT
-
 ## Receipts
 
 - `docs/dry-run-receipt.json`: a dry run against CMC's live x402 with the throwaway payer
   `0xc355A47bf686BA1C5999bC8059e90E6079537C1a`. It contains the EIP-3009 typed data, a signature that recovers to the payer,
   the on-chain simulation (domain matches; balance 0 because the payer is not funded yet) and the receipt hash.
   Verify with `npm run verify -- docs/dry-run-receipt.json`.
+
+## License
+
+MIT

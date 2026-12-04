@@ -19,6 +19,7 @@ export async function GET(req: Request) {
           quotes: s.hourly.map((h) => ({ t: h.ts, p: h.price })),
           live: s.source.live,
           recorded: s.source.recorded,
+          via: s.source.via,
         };
       }),
     },

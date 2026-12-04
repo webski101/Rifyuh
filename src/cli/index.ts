@@ -72,8 +72,9 @@ program
     }
     console.log("\nWhy:");
     for (const w of r.decision.why) console.log(` - ${w}`);
-    const src = r.dataSources.map((d) => `${d.assetId}: ${d.live.length} live / ${d.recorded.length} recorded`).join(", ");
+    const src = r.dataSources.map((d) => `${d.assetId}: ${d.live.length} live (${d.via?.pro.length ?? 0} pro) / ${d.recorded.length} recorded`).join(", ");
     console.log(`\nCMC data: ${src}`);
+    console.log(`CMC API key configured: ${r.cmcAccess.keyConfigured ? "yes" : "no"}`);
   });
 
 program

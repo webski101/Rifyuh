@@ -1,6 +1,6 @@
 import { ASSETS, type AssetId } from "./assets";
 import { decodeChallenge, parseChallenge, type Challenge, type PaymentOption } from "./challenge";
-import { getAssetSnapshot, type AssetSnapshot, type CmcOptions } from "./cmc";
+import { cmcApiKey, getAssetSnapshot, type AssetSnapshot, type CmcOptions } from "./cmc";
 import { computeMetrics } from "./metrics";
 import { DEFAULT_POLICY, type Policy } from "./policy";
 import { rankOptions, scoreOption, type ScoredOption } from "./score";
@@ -33,7 +33,8 @@ export interface PreflightResult {
   decision: Decision;
   options: ScoredOption[];
   ranking: number[];
-  dataSources: { assetId: AssetId; live: string[]; recorded: string[]; missing: string[]; recordedAt: string | null }[];
+  dataSources: { assetId: AssetId; live: string[]; recorded: string[]; missing: string[]; recordedAt: string | null; via?: { pro: string[]; keyless: string[] } }[];
+  cmcAccess: { keyConfigured: boolean; pro: number; keyless: number; recorded: number };
 }
 
 export const RIFYUH_VERSION = "0.1.0";
@@ -125,5 +126,11 @@ export async function preflight(input: PreflightInput = {}): Promise<PreflightRe
     options: scored,
     ranking: ranked.map((r) => r.index),
     dataSources: snaps.map((s) => ({ assetId: s.assetId, ...s.source, recordedAt: s.recordedAt })),
+    cmcAccess: {
+      keyConfigured: !!cmcApiKey(),
+      pro: snaps.reduce((a, s) => a + (s.source.via?.pro.length ?? 0), 0),
+      keyless: snaps.reduce((a, s) => a + (s.source.via?.keyless.length ?? 0), 0),
+      recorded: snaps.reduce((a, s) => a + s.source.recorded.length, 0),
+    },
   };
 }
