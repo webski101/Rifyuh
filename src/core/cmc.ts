@@ -73,6 +73,12 @@ function usable(res: Response, body: { status?: { error_code?: string | number }
 }
 
 /** One HTTP GET against a CMC base; null on any failure. Never logs the key. */
+/** Seconds a CMC response may be reused. Slow-moving data is reused longer to save credits. */
+export function revalidateFor(url: string): number {
+  if (url.includes("/v1/dex/token")) return 30 * 60;
+  return 3 * 60 * 60;
+}
+
 const inflight = new Map<string, Promise<unknown | null>>();
 
 async function cmcFetch(base: string, path: string, params: Record<string, string>, mode: AccessMode, opts: CmcOptions): Promise<unknown | null> {
@@ -98,7 +104,10 @@ async function cmcFetchOnce(url: string, cacheKey: string, mode: AccessMode, opt
   }
   const f = opts.fetchImpl ?? fetch;
   try {
-    const res = await f(url, { headers, signal: AbortSignal.timeout(opts.timeoutMs ?? 8000) });
+    // On Vercel, Next's shared Data Cache dedupes CMC calls across function instances and slider
+    // values, which keeps credit use bounded (see revalidateFor). Ignored outside Next.
+    const init = { headers, signal: AbortSignal.timeout(opts.timeoutMs ?? 8000), next: { revalidate: revalidateFor(url) } } as RequestInit;
+    const res = await f(url, init);
     const body = (await res.json().catch(() => null)) as { status?: { error_code?: string | number } } | null;
     if (!usable(res, body)) {
       if (res.status === 429 || String(body?.status?.error_code ?? "") === "1022") cooldown[mode] = Date.now() + 60_000;
@@ -222,7 +231,8 @@ function recordedBody(rec: RecordedEntry | null): unknown | null {
  */
 export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}): Promise<AssetSnapshot> {
   const platform = CMC_PLATFORM[asset.chain];
-  const now = Date.now();
+  // Round to the hour so URLs are stable and cacheable (hourly candles/quotes don't change within the hour).
+  const now = Math.floor(Date.now() / 3_600_000) * 3_600_000;
   const day = 86_400_000;
   const specs = {
     token: { path: "/v1/dex/token", params: { platform, address: asset.address }, rec: `dex-token-${asset.id}` },
