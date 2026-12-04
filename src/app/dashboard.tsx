@@ -308,7 +308,7 @@ export default function Dashboard() {
       </div>
 
       <div className="footer">
-        Rifyuh · built for the CoinMarketCap “Build with CMC” API Hackathon · data from CoinMarketCap keyless public-api · policy is configurable and deterministic; Rifyuh is not investment advice.
+        Rifyuh · built for the CoinMarketCap “Build with CMC” API Hackathon · data from the CoinMarketCap Pro API (keyless public-api and bundled recordings as fallbacks) · policy is configurable and deterministic; Rifyuh is not investment advice.
       </div>
     </div>
   );
