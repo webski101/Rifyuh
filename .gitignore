@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.vercel/
+.secrets/
+.env*
+tsconfig.tsbuildinfo
+next-env.d.ts
+data/archive/

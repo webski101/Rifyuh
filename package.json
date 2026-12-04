@@ -1,0 +1,47 @@
+{
+  "name": "rifyuh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Rifyuh \u2014 before an AI agent pays CoinMarketCap's x402, check which dollar is safe to pay in.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@x402/core": "^2.33.0",
+    "@x402/evm": "^2.33.0",
+    "@x402/fetch": "^2.33.0",
+    "commander": "^15.1.0",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "viem": "^2.58.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "preflight": "tsx src/cli/index.ts preflight",
+    "pay": "tsx src/cli/index.ts pay",
+    "verify": "tsx src/cli/index.ts verify",
+    "wallet": "tsx src/cli/index.ts wallet",
+    "mcp": "tsx src/mcp/stdio.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webski101/rifyuh"
+  }
+}

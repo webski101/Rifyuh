@@ -1,0 +1,255 @@
+import { ASSETS, type AssetId, type AssetInfo } from "./assets";
+import { CMC_PLATFORM } from "./chains";
+import { readRecorded, type RecordedEntry } from "./recorded";
+
+export const CMC_PUBLIC_API = "https://pro-api.coinmarketcap.com/public-api";
+
+export interface AssetSnapshot {
+  assetId: AssetId;
+  /** spot price from /v1/dex/token */
+  price: number | null;
+  liquidityUsd: number | null;
+  riskLevel: string | null;
+  volume24h: number | null;
+  txs24h: number | null;
+  decimals: number | null;
+  low24h: number | null;
+  high24h: number | null;
+  holders: number | null;
+  security: SecuritySummary | null;
+  candles: { ts: number; high: number; low: number; close: number }[];
+  hourly: { ts: number; price: number }[];
+  /** where each piece came from */
+  source: { live: string[]; recorded: string[]; missing: string[]; notes: string[] };
+  recordedAt: string | null;
+}
+
+export interface SecuritySummary {
+  level: string | null;
+  buyTax: string | null;
+  sellTax: string | null;
+  hits: string[];
+  /** CMC has no security scan for this contract */
+  unavailable?: boolean;
+}
+
+type FetchLike = typeof fetch;
+
+export interface CmcOptions {
+  /** try live keyless CMC first (default true) */
+  live?: boolean;
+  fetchImpl?: FetchLike;
+  timeoutMs?: number;
+  /** in-memory cache TTL ms (default 10 min) */
+  cacheTtlMs?: number;
+}
+
+const cache = new Map<string, { at: number; value: unknown }>();
+/** once CMC answers 429 we stop calling it for a cooldown, and use recordings */
+let rateLimitedUntil = 0;
+
+export function cmcRateLimited(): boolean {
+  return Date.now() < rateLimitedUntil;
+}
+
+async function cmcGet(path: string, params: Record<string, string>, opts: CmcOptions): Promise<unknown | null> {
+  const url = `${CMC_PUBLIC_API}${path}?${new URLSearchParams(params)}`;
+  const ttl = opts.cacheTtlMs ?? 10 * 60_000;
+  const hit = cache.get(url);
+  if (hit && Date.now() - hit.at < ttl) return hit.value;
+  if (opts.live === false || cmcRateLimited()) return null;
+  const f = opts.fetchImpl ?? fetch;
+  try {
+    const res = await f(url, {
+      headers: { accept: "application/json" },
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 6000),
+    });
+    if (res.status === 429) {
+      rateLimitedUntil = Date.now() + 60_000;
+      return null;
+    }
+    if (!res.ok) return null;
+    const body = (await res.json()) as { status?: { error_code?: string | number } };
+    const code = String(body?.status?.error_code ?? "0");
+    if (code === "1022") {
+      rateLimitedUntil = Date.now() + 60_000;
+      return null;
+    }
+    if (code !== "0") return null;
+    cache.set(url, { at: Date.now(), value: body });
+    return body;
+  } catch {
+    return null;
+  }
+}
+
+function pickData(body: unknown): unknown {
+  if (body && typeof body === "object" && "data" in (body as Record<string, unknown>)) return (body as { data: unknown }).data;
+  return null;
+}
+
+function num(x: unknown): number | null {
+  if (x === null || x === undefined || x === "") return null;
+  const n = Number(x);
+  return Number.isFinite(n) ? n : null;
+}
+
+export function parseDexToken(body: unknown) {
+  const d = pickData(body) as Record<string, unknown> | null;
+  if (!d) return null;
+  const st = (Array.isArray(d.sts) ? d.sts : []) as Record<string, unknown>[];
+  const d24 = st.find((s) => s.tp === "24h") ?? {};
+  return {
+    price: num(d.p),
+    liquidityUsd: num(d.liqUsd),
+    riskLevel: typeof d.rl === "string" ? d.rl : null,
+    volume24h: num(d24.vu),
+    txs24h: num(d24.txs),
+    decimals: num(d.dec),
+    low24h: num(d.pl24h),
+    high24h: num(d.ph24h),
+  };
+}
+
+export function parseSecurity(body: unknown): SecuritySummary | null {
+  let d = pickData(body) as Record<string, unknown> | Record<string, unknown>[] | null;
+  if (Array.isArray(d)) d = d[0] ?? null;
+  if (!d) return null;
+  const dd = d as Record<string, unknown>;
+  if (dd.exist === false) return { level: "unknown", buyTax: null, sellTax: null, hits: [], unavailable: true } as SecuritySummary;
+  const hits: string[] = [];
+  const walk = (items: unknown) => {
+    if (!Array.isArray(items)) return;
+    for (const it of items as Record<string, unknown>[]) {
+      if (it && it.isHit === true && typeof it.code === "string") hits.push(it.code);
+      if (it && Array.isArray(it.subs)) walk(it.subs);
+    }
+  };
+  walk(dd.securityItems);
+  const extra = (dd.extra ?? {}) as Record<string, unknown>;
+  return {
+    level: typeof dd.securityLevel === "string" ? dd.securityLevel : null,
+    buyTax: typeof extra.buyTax === "string" ? extra.buyTax : null,
+    sellTax: typeof extra.sellTax === "string" ? extra.sellTax : null,
+    hits,
+  };
+}
+
+export function parseHolders(body: unknown): number | null {
+  const d = pickData(body);
+  if (typeof d === "number") return d;
+  if (typeof d === "string") return num(d);
+  if (d && typeof d === "object") return num((d as Record<string, unknown>).count);
+  return null;
+}
+
+export function parseCandles(body: unknown) {
+  const d = pickData(body);
+  if (!Array.isArray(d)) return [];
+  return (d as unknown[][])
+    .map((c) => ({ ts: Number(c[5]) > 1e12 ? Number(c[5]) : Number(c[5]) * 1000, high: Number(c[1]), low: Number(c[2]), close: Number(c[3]) }))
+    .filter((c) => Number.isFinite(c.high) && Number.isFinite(c.low) && c.high > 0);
+}
+
+export function parseHistorical(body: unknown) {
+  const d = pickData(body) as Record<string, unknown> | null;
+  const q = (d?.quotes ?? []) as Record<string, unknown>[];
+  return q
+    .map((x) => {
+      const usd = (x.quote as Record<string, unknown>)?.USD as Record<string, unknown> | undefined;
+      return { ts: Date.parse(String(x.timestamp)), price: Number(usd?.price) };
+    })
+    .filter((p) => Number.isFinite(p.price));
+}
+
+function recordedBody(rec: RecordedEntry | null): unknown | null {
+  if (!rec) return null;
+  const b = rec.body as { status?: { error_code?: string } } | null;
+  if (b && b.status && String(b.status.error_code) !== "0") return null;
+  return rec.body;
+}
+
+/**
+ * Gather CMC data for one asset. Each piece is taken live from CMC's keyless public-api when
+ * possible, else from a bundled recording of a real CMC response (flagged in `source`).
+ */
+export async function getAssetSnapshot(asset: AssetInfo, opts: CmcOptions = {}): Promise<AssetSnapshot> {
+  const platform = CMC_PLATFORM[asset.chain];
+  const now = Date.now();
+  const day = 86_400_000;
+  const specs = {
+    token: { path: "/v1/dex/token", params: { platform, address: asset.address }, rec: `dex-token-${asset.id}` },
+    security: { path: "/v1/dex/security/detail", params: { platformName: platform, address: asset.address }, rec: `security-${asset.id}` },
+    holders: { path: "/v1/dex/holders/count", params: { platform, tokenAddress: asset.address }, rec: `holders-${asset.id}` },
+    candles: {
+      path: "/v1/k-line/candles",
+      params: { platform, address: asset.address, interval: "1h", to: String(now), limit: "168" },
+      rec: `kline-${asset.id}`,
+    },
+  } as const;
+
+  const source: AssetSnapshot["source"] = { live: [], recorded: [], missing: [], notes: [] };
+  const bodies: Record<string, unknown> = {};
+  let recordedAt: string | null = null;
+  await Promise.all(
+    Object.entries(specs).map(async ([k, s]) => {
+      const live = await cmcGet(s.path, s.params as Record<string, string>, opts);
+      if (live) {
+        bodies[k] = live;
+        source.live.push(s.path);
+        return;
+      }
+      const rec = readRecorded(s.rec);
+      const rb = recordedBody(rec);
+      if (rb) {
+        bodies[k] = rb;
+        source.recorded.push(s.path);
+        if (rec && (!recordedAt || rec.recordedAt > recordedAt)) recordedAt = rec.recordedAt;
+      } else source.missing.push(s.path);
+    }),
+  );
+
+  // hourly quotes for the peg (7d) — keyed by CMC crypto id
+  let hourly: { ts: number; price: number }[] = [];
+  const hParams = {
+    id: String(asset.cmcId),
+    time_start: new Date(now - 7 * day).toISOString(),
+    time_end: new Date(now).toISOString(),
+    interval: "1h",
+  };
+  const hLive = await cmcGet("/v3/cryptocurrency/quotes/historical", hParams, opts);
+  const hRecAll = recordedBody(readRecorded(`quotes-historical-all`)) as Record<string, unknown> | null;
+  let hRec: unknown = null;
+  if (hRecAll && hRecAll.data && typeof hRecAll.data === "object") {
+    const byId = (hRecAll.data as Record<string, unknown>)[String(asset.cmcId)];
+    if (byId) hRec = { data: byId };
+  }
+  const hBody = hLive ?? hRec;
+  if (hBody) {
+    hourly = parseHistorical(hBody);
+    (hLive ? source.live : source.recorded).push("/v3/cryptocurrency/quotes/historical");
+  } else source.missing.push("/v3/cryptocurrency/quotes/historical");
+
+  const tok = bodies.token ? parseDexToken(bodies.token) : null;
+  return {
+    assetId: asset.id,
+    price: tok?.price ?? null,
+    liquidityUsd: tok?.liquidityUsd ?? null,
+    riskLevel: tok?.riskLevel ?? null,
+    volume24h: tok?.volume24h ?? null,
+    txs24h: tok?.txs24h ?? null,
+    decimals: tok?.decimals ?? null,
+    low24h: tok?.low24h ?? null,
+    high24h: tok?.high24h ?? null,
+    holders: bodies.holders ? parseHolders(bodies.holders) : null,
+    security: bodies.security ? parseSecurity(bodies.security) : null,
+    candles: bodies.candles ? parseCandles(bodies.candles) : [],
+    hourly,
+    source,
+    recordedAt,
+  };
+}
+
+export async function getAllSnapshots(opts: CmcOptions = {}): Promise<AssetSnapshot[]> {
+  return Promise.all(ASSETS.map((a) => getAssetSnapshot(a, opts)));
+}

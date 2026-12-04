@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "url": "https://pro-api.coinmarketcap.com/public-api/v1/dex/holders/count?platform=base&tokenAddress=0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+ "status": 200,
+ "recordedAt": "2026-12-04T00:48:39.195Z",
+ "body": {
+  "data": {
+   "platformId": 199,
+   "count": "12850634",
+   "tokenAddress": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+  },
+  "status": {
+   "timestamp": "2026-12-04T00:48:39.145Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 185,
+   "credit_count": 1
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "ok": true,
+ "url": "https://pro-api.coinmarketcap.com/public-api/v1/dex/holders/count?platform=bsc&tokenAddress=0xce24439f2d9c6a2289f741120fe202248b666666",
+ "status": 200,
+ "recordedAt": "2026-12-04T00:52:39.042Z",
+ "body": {
+  "data": {
+   "platformId": 14,
+   "count": "87828",
+   "tokenAddress": "0xce24439f2d9c6a2289f741120fe202248b666666"
+  },
+  "status": {
+   "timestamp": "2026-12-04T00:52:38.979Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 194,
+   "credit_count": 1
+  }
+ }
+}

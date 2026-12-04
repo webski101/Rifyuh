@@ -1,0 +1,181 @@
+{
+ "ok": true,
+ "url": "https://pro-api.coinmarketcap.com/public-api/v1/dex/security/detail?platformName=bsc&address=0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+ "status": 200,
+ "recordedAt": "2026-12-04T00:52:23.178Z",
+ "body": {
+  "data": [
+   {
+    "platformName": "BSC",
+    "platformId": 14,
+    "tokenContractAddress": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+    "securityLevel": "caution",
+    "categoryLevel": "safe",
+    "extra": {
+     "buyTax": "0",
+     "sellTax": "0",
+     "source": "BINANCE"
+    },
+    "securityItems": [
+     {
+      "code": "Whitelist Restrictions Not Found",
+      "riskCode": "whitelist_function",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 1,
+      "des": "Whitelist restrictions allow the contract to restrict users' transactions by excluding their address from the whitelist.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Cooling-Off Restrictions Not Found",
+      "riskCode": "cooldown_function",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 2,
+      "des": "Cooling-off period means that users may not be able to buy or sell the token in a certain period of time.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Blacklist Restrictions Found",
+      "riskCode": "blacklist_function",
+      "riskyLevel": "y",
+      "isHit": true,
+      "order": 3,
+      "des": "Blacklist restrictions allow the contract to restrict users' transactions by blacklisting their addresses.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "On-Chain Token Trading May Be Paused",
+      "riskyLevel": "y",
+      "isHit": true,
+      "order": 4,
+      "des": "According to the token rules, trading may be paused via smart contracts, preventing on-chain buys or sells.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Sale Restriction Not Found",
+      "riskCode": "sell_all_forbidden",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 5,
+      "des": "Selling restrictions mean that users may be restricted from selling all their tokens at once.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Anti-Whale Mechanism Not Found",
+      "riskCode": "antiwhale",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 6,
+      "des": "Anti-whale mechanism restricts the amount or frequency of transactions to prevent large sells and may affect large traders.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Contract Renounced",
+      "riskCode": "contract_not_renounced",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 7,
+      "des": "Contract ownership not renounced means the creator still retains control and may alter parameters such as buy-sell taxes or blacklists, potentially leading to user asset losses.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Self-Destruct Not Found",
+      "riskCode": "selfdestruct",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 8,
+      "des": "Self-destruct function means the token contract can be destroyed, which will result in your token holdings being erased.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Mintable Detected",
+      "riskCode": "mintable",
+      "riskyLevel": "y",
+      "isHit": true,
+      "order": 9,
+      "des": "Mintable function means token total supply can be increased, which may affect token price.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Balance Manipulation Not Detected",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 10,
+      "des": "Balance manipulation was found, which means developers can transfer funds without approval to manipulate user balance.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Malicious Creator Not Found",
+      "riskCode": "malicious_creator",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 11,
+      "des": "The token was deployed by a high-risk address, which may be associated with fraud, exploits, or other malicious activities.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Hacking Risk Not Found",
+      "riskCode": "hack",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 12,
+      "des": "This token is associated with hacking incident, hackers may gain control over this contract.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Upgrade Risk Not Found",
+      "riskCode": "upgradeable",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 14,
+      "des": "Upgradeable contract means the token contract can potentially change rules and may introduce malicious functions.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Modifiable Tax Not Found",
+      "riskCode": "tax_modifiable",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 15,
+      "des": "Modified tax means tax rate can be changed and may affect the cost to the user when buying and selling.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Freezable Authority Accounts Not Found",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 16,
+      "des": "Such accounts means your tokens may be frozen, resulting in potential asset loss.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Contract Code Verified",
+      "riskCode": "unverified_contract",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 100,
+      "des": "Contract code verification checks if the contract has been reviewed and matches the deployed version on the blockchain, reflecting the project's transparency.",
+      "groupId": "CONTRACT_RISK"
+     }
+    ],
+    "evmDisplay": {
+     "honeypotStatus": "Unknown",
+     "unverifiedContractStatus": "No",
+     "rugPullStatus": "Unknown",
+     "fakeTokenStatus": "Unknown"
+    },
+    "tags": [
+     "STABLE_COIN"
+    ]
+   }
+  ],
+  "status": {
+   "timestamp": "2026-12-04T00:52:23.115Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 177,
+   "credit_count": 1
+  }
+ }
+}

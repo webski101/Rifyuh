@@ -1,0 +1,282 @@
+{
+ "ok": true,
+ "url": "https://pro-api.coinmarketcap.com/public-api/v1/dex/security/detail?platformName=bsc&address=0x55d398326f99059ff775485246999027b3197955",
+ "status": 200,
+ "recordedAt": "2026-12-04T00:49:35.992Z",
+ "body": {
+  "data": [
+   {
+    "platformName": "BSC",
+    "platformId": 14,
+    "tokenContractAddress": "0x55d398326f99059ff775485246999027b3197955",
+    "securityLevel": "safe",
+    "categoryLevel": "safe",
+    "extra": {
+     "buyTax": "0.0",
+     "sellTax": "0.0",
+     "isFlaggedByVendor": false,
+     "isVerified": true,
+     "isReported": false,
+     "source": "W3W"
+    },
+    "securityItems": [
+     {
+      "code": "Whitelist Restrictions Not Found",
+      "riskCode": "whitelist_function",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 1,
+      "des": "Whitelist restrictions allow the contract to restrict users' transactions by excluding their address from the whitelist.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Cooling-Off Restrictions Not Found",
+      "riskCode": "cooldown_function",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 2,
+      "des": "Cooling-off period means that users may not be able to buy or sell the token in a certain period of time.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Blacklist Restrictions Not Found",
+      "riskCode": "blacklist_function",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 3,
+      "des": "Blacklist restrictions allow the contract to restrict users' transactions by blacklisting their addresses.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Trading Suspension Function Not Found",
+      "riskCode": "pausable_transfer",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 4,
+      "des": "According to the token rules, trading may be paused via smart contracts, preventing on-chain buys or sells.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Sale Restriction Not Found",
+      "riskCode": "sell_all_forbidden",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 5,
+      "des": "Selling restrictions mean that users may be restricted from selling all their tokens at once.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Anti-Whale Mechanism Not Found",
+      "riskCode": "antiwhale",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 6,
+      "des": "Anti-whale mechanism restricts the amount or frequency of transactions to prevent large sells and may affect large traders.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Contract Renounced",
+      "riskCode": "contract_not_renounced",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 7,
+      "des": "Contract ownership not renounced means the creator still retains control and may alter parameters such as buy-sell taxes or blacklists, potentially leading to user asset losses.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Self-Destruct Not Found",
+      "riskCode": "selfdestruct",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 8,
+      "des": "Self-destruct function means the token contract can be destroyed, which will result in your token holdings being erased.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Mintable Detected",
+      "riskCode": "mintable",
+      "riskyLevel": "y",
+      "isHit": true,
+      "order": 9,
+      "des": "Mintable function means token total supply can be increased, which may affect token price.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Balance Manipulation Not Detected",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 10,
+      "des": "Balance manipulation was found, which means developers can transfer funds without approval to manipulate user balance.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Malicious Creator Not Found",
+      "riskCode": "malicious_creator",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 11,
+      "des": "The token was deployed by a high-risk address, which may be associated with fraud, exploits, or other malicious activities.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Hacking Risk Not Found",
+      "riskCode": "hack",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 12,
+      "des": "This token is associated with hacking incident, hackers may gain control over this contract.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Upgrade Risk Not Found",
+      "riskCode": "upgradeable",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 14,
+      "des": "Upgradeable contract means the token contract can potentially change rules and may introduce malicious functions.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Modifiable Tax Not Found",
+      "riskCode": "tax_modifiable",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 15,
+      "des": "Modified tax means tax rate can be changed and may affect the cost to the user when buying and selling.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Freezable Authority Accounts Not Found",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 16,
+      "des": "Such accounts means your tokens may be frozen, resulting in potential asset loss.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Contract Code Verified",
+      "riskCode": "unverified_contract",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 100,
+      "des": "Contract code verification checks if the contract has been reviewed and matches the deployed version on the blockchain, reflecting the project's transparency.",
+      "groupId": "CONTRACT_RISK"
+     },
+     {
+      "code": "Honeypot Risk Not Found",
+      "riskCode": "honeypot",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 17,
+      "des": "A honeypot is a token that can be bought but not sold, and users will suffer asset losses after buying it.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Gas Abuse Not Found",
+      "riskCode": "gas_abuse",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 18,
+      "des": "Gas abuse refers to abnormal gas fee mechanisms that result in users paying excessive fee.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Unusual Buy Tax Not Found",
+      "riskCode": "unusual_buy_tax",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 19,
+      "des": "Unusual buy tax means users will pay a high tax and receive fewer tokens when buying.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Unusual Sell Tax Not Found",
+      "riskCode": "unusual_sell_tax",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 20,
+      "des": "Unusual sell tax means users will pay a high tax and receive fewer tokens when selling.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Liquidity Risk Not Found",
+      "riskCode": "low_liquidity",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 21,
+      "des": "Low liquidity means that there is no or a small liquidity pool, resulting in failure to swap or large slippage.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Rug Pull Risk Not Found",
+      "riskCode": "rug_pull",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 22,
+      "des": "Rug pull means that relevant funds may be withdrawn suddenly, leaving users with worthless tokens.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Abnormal Airdrop Not Found",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 26,
+      "des": "Abnormal airdrops indicate that the token has experienced abnormal airdrops of low-value distributions, which may result in potentially misleading market signals.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Wash Trading Not Found",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 31,
+      "des": "Wash trade refers to artificially inflated trading volumes, making the data fail to show true market demand.",
+      "groupId": "TRADE_RISK"
+     },
+     {
+      "code": "Fake Token Risk Not Found",
+      "riskCode": "fake_token",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 23,
+      "des": "A fake token has no real value and may deceive users into believing it is a valuable asset.",
+      "groupId": "SCAM_RISK"
+     },
+     {
+      "code": "Scam Risk Not Found",
+      "riskCode": "scam",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 24,
+      "des": "A scam address may be associated with fraud, Ponzi schemes, or other malicious activities. Users should conduct extra verification before transactions.",
+      "groupId": "SCAM_RISK"
+     },
+     {
+      "code": "Spam Risk Not Found",
+      "riskCode": "spam",
+      "riskyLevel": "g",
+      "isHit": false,
+      "order": 25,
+      "des": "A spam token has no real value and may be airdropped to deceive users into believing it is a valuable asset.",
+      "groupId": "SCAM_RISK"
+     }
+    ],
+    "evmDisplay": {
+     "honeypotStatus": "No",
+     "unverifiedContractStatus": "No",
+     "rugPullStatus": "No",
+     "fakeTokenStatus": "No"
+    },
+    "tags": [
+     "STABLE_COIN"
+    ]
+   }
+  ],
+  "status": {
+   "timestamp": "2026-12-04T00:49:35.921Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 173,
+   "credit_count": 1
+  }
+ }
+}

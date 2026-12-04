@@ -1,0 +1,35 @@
+{
+ "ok": true,
+ "url": "https://pro-api.coinmarketcap.com/public-api/v1/dex/security/detail?platformName=bsc&address=0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+ "status": 200,
+ "recordedAt": "2026-12-04T00:51:23.356Z",
+ "body": {
+  "data": [
+   {
+    "platformName": "BSC",
+    "platformId": 14,
+    "tokenContractAddress": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+    "securityLevel": "unknown",
+    "categoryLevel": "unknown",
+    "securityItems": [],
+    "evmDisplay": {
+     "honeypotStatus": "Unknown",
+     "unverifiedContractStatus": "Unknown",
+     "rugPullStatus": "Unknown",
+     "fakeTokenStatus": "Unknown"
+    },
+    "exist": false,
+    "tags": [
+     "STABLE_COIN"
+    ]
+   }
+  ],
+  "status": {
+   "timestamp": "2026-12-04T00:51:23.272Z",
+   "error_code": "0",
+   "error_message": "",
+   "elapsed": 172,
+   "credit_count": 1
+  }
+ }
+}
