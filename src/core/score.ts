@@ -42,6 +42,8 @@ export interface ScoredOption {
 
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 const r1 = (x: number) => Math.round(x * 10) / 10;
+/** Always one decimal so CLI, API and dashboard print the same number (83 → "83.0"). */
+export const formatScore = (x: number) => r1(x).toFixed(1);
 const fmt = (x: number | null, d = 4) => (x === null ? "n/a" : x.toFixed(d));
 const when = (iso: string | null) => (iso ? ` (${iso.slice(0, 16).replace("T", " ")} UTC)` : "");
 

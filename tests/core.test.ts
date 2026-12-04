@@ -5,7 +5,8 @@ import { privateKeyToAccount } from "viem/accounts";
 import { decodeChallenge, normalizeMethod, parseChallenge, type Challenge } from "../src/core/challenge";
 import { ASSETS } from "../src/core/assets";
 import { getAssetSnapshot } from "../src/core/cmc";
-import { preflight } from "../src/core/preflight";
+import { cmcDataModeLabel, preflight } from "../src/core/preflight";
+import { formatScore } from "../src/core/score";
 import { SpendLedger } from "../src/core/ledger";
 import { buildEip3009, recoverSigner, signEip3009 } from "../src/core/eip3009";
 import { canonicalJson, hashReceipt, verifyReceipt, type Receipt } from "../src/core/receipt";
@@ -110,5 +111,27 @@ describe("receipts", () => {
     expect(verifyReceipt(full)).toBe(true);
     const tampered = { ...full, payment: { nonce: "0x2" } } as unknown as Receipt;
     expect(verifyReceipt(tampered)).toBe(false);
+  });
+});
+
+describe("score display", () => {
+  it("prints scores to one decimal so 83 and 82.8 line up", () => {
+    expect(formatScore(83)).toBe("83.0");
+    expect(formatScore(82.8)).toBe("82.8");
+    expect(formatScore(82.75)).toBe("82.8");
+    expect(formatScore(82.74)).toBe("82.7");
+  });
+  it("labels live Pro vs recorded so CLI and dashboard can be compared", () => {
+    expect(cmcDataModeLabel({ keyConfigured: true, pro: 25, keyless: 0, recorded: 0 })).toBe("live, CoinMarketCap Pro API");
+    expect(cmcDataModeLabel({ keyConfigured: false, pro: 0, keyless: 0, recorded: 25 })).toBe("recorded CMC snapshots");
+    expect(cmcDataModeLabel({ keyConfigured: true, pro: 10, keyless: 0, recorded: 15 })).toBe("mixed: 10 live + 15 recorded");
+  });
+  it("uses the one-decimal label in the recorded decision text", async () => {
+    const snaps = await Promise.all(ASSETS.map((a) => getAssetSnapshot(a, { live: false })));
+    const r = await preflight({ challenge: menu, snapshots: snaps });
+    const base = r.options.find((o) => o.symbol === "USDC" && o.chainName === "Base")!;
+    expect(formatScore(base.score)).toBe("83.0");
+    expect(r.decision.why[0]).toContain("scores 83.0/100");
+    expect(cmcDataModeLabel(r.cmcAccess)).toBe("recorded CMC snapshots");
   });
 });

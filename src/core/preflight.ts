@@ -3,7 +3,7 @@ import { decodeChallenge, parseChallenge, type Challenge, type PaymentOption } f
 import { cmcApiKey, getAssetSnapshot, type AssetSnapshot, type CmcOptions } from "./cmc";
 import { computeMetrics } from "./metrics";
 import { DEFAULT_POLICY, type Policy } from "./policy";
-import { rankOptions, scoreOption, type ScoredOption } from "./score";
+import { formatScore, rankOptions, scoreOption, type ScoredOption } from "./score";
 
 export interface PreflightInput {
   /** base64 PAYMENT-REQUIRED header value, or the JSON challenge */
@@ -56,7 +56,7 @@ function explain(chosen: ScoredOption | undefined, all: ScoredOption[]): string[
   if (chosen) {
     const m = chosen.metrics;
     why.push(
-      `${chosen.assetName} on ${chosen.chainName} via ${chosen.method === "eip3009" ? "EIP-3009 (gasless)" : chosen.method} scores ${chosen.score}/100, the highest among options that pass every hard rule.`,
+      `${chosen.assetName} on ${chosen.chainName} via ${chosen.method === "eip3009" ? "EIP-3009 (gasless)" : chosen.method} scores ${formatScore(chosen.score)}/100, the highest among options that pass every hard rule.`,
     );
     if (m) {
       if (m.dexLow7d !== null) why.push(`Its worst DEX hourly wick in 7 days is ${Math.round(m.dexWorstWickBps ?? 0)} bps off $1 (low $${m.dexLow7d.toFixed(4)}, high $${m.dexHigh7d?.toFixed(4)}).`);
@@ -133,4 +133,17 @@ export async function preflight(input: PreflightInput = {}): Promise<PreflightRe
       recorded: snaps.reduce((a, s) => a + s.source.recorded.length, 0),
     },
   };
+}
+
+/** Short label for whether this preflight used live Pro, keyless, recorded, or a mix. */
+export function cmcDataModeLabel(access: PreflightResult["cmcAccess"]): string {
+  const live = access.pro + access.keyless;
+  if (live > 0 && access.recorded === 0) {
+    if (access.pro > 0 && access.keyless === 0) return "live, CoinMarketCap Pro API";
+    if (access.keyless > 0 && access.pro === 0) return "live, keyless public-api";
+    return "live, Pro API and keyless public-api";
+  }
+  if (live === 0 && access.recorded > 0) return "recorded CMC snapshots";
+  if (live > 0 && access.recorded > 0) return `mixed: ${live} live + ${access.recorded} recorded`;
+  return "no CMC data";
 }

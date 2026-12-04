@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { formatScore } from "@/core/score";
 
 type Reason = { rule: string; kind: string; points?: number; message: string };
 type Component = { id: string; label: string; points: number; max: number; detail: string };
@@ -13,6 +14,7 @@ type Option = {
   nominalUsd: number | null; verdict: "eligible" | "rejected"; score: number; components: Component[]; reasons: Reason[]; metrics: Metrics | null;
 };
 type Preflight = {
+  rifyuh?: { version: string; generatedAt: string };
   resource: { url: string | null };
   policy: { maxUsdPerCall: number; maxUsdPerDay: number; dexWickBandBps: number; quoteDeviationMaxBps: number; minLiquidityUsd: number };
   decision: { status: "pay" | "refuse"; optionIndex: number | null; headline: string; why: string[] };
@@ -35,6 +37,29 @@ const shortChain = (c: string) => (c === "BNB Smart Chain" ? "BNB Chain" : c);
 const short = (s: string | null | undefined, n = 6) => (s ? (s.length > 2 * n + 2 ? `${s.slice(0, n + 2)}…${s.slice(-n)}` : s) : "—");
 const usd = (x: number | null | undefined, d = 4) => (x === null || x === undefined ? "—" : `$${x.toFixed(d)}`);
 const millions = (x: number | null | undefined) => (x === null || x === undefined ? "—" : `$${(x / 1e6).toFixed(1)}M`);
+
+function cmcModeLabel(a?: Preflight["cmcAccess"]): string {
+  if (!a) return "CMC data";
+  const live = a.pro + a.keyless;
+  if (live > 0 && a.recorded === 0) {
+    if (a.pro > 0 && a.keyless === 0) return "live, CoinMarketCap Pro API";
+    if (a.keyless > 0 && a.pro === 0) return "live, keyless public-api";
+    return "live, Pro API and keyless public-api";
+  }
+  if (live === 0 && a.recorded > 0) return "recorded CMC snapshots";
+  if (live > 0 && a.recorded > 0) return `mixed: ${live} live + ${a.recorded} recorded`;
+  return "no CMC data";
+}
+
+/** e.g. 2026-12-04 16:54 UTC (17:54 WAT) */
+function scoredAt(iso?: string): string | null {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const utc = d.toISOString().slice(0, 16).replace("T", " ");
+  const wat = new Date(d.getTime() + 3_600_000).toISOString().slice(11, 16);
+  return `${utc} UTC (${wat} WAT)`;
+}
 
 function PegChart({ series, band }: { series: Series[]; band: number }) {
   const W = 1100, H = 240, padL = 52, padR = 12, padT = 12, padB = 26;
@@ -86,7 +111,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [sim, setSim] = useState<{ receipt: Receipt; notes: string[] } | null>(null);
   const [simLoading, setSimLoading] = useState(false);
-  const [realReceipts, setRealReceipts] = useState<{ receipt: Receipt; preflight?: Preflight }[]>([]);
+  const [realReceipts, setRealReceipts] = useState<{ receipt: Receipt; preflight?: Preflight; file?: string }[]>([]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -157,7 +182,7 @@ export default function Dashboard() {
           <div className="headline">{pf ? pf.decision.headline : "Loading CoinMarketCap data…"}</div>
           {chosen && (
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
-              <span className="pill good">score {chosen.score}/100</span>
+              <span className="pill good">score {formatScore(chosen.score)}/100</span>
               <span className="pill">{chosen.methodLabel ?? chosen.method}</span>
               <span className="pill">${chosen.nominalUsd?.toFixed(2)} per call</span>
             </div>
@@ -166,6 +191,11 @@ export default function Dashboard() {
           <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
             <span className={`pill ${liveCount ? "live" : ""}`}>{liveCount} live CMC responses{pf?.cmcAccess && liveCount ? ` (${pf.cmcAccess.pro} via Pro API key, ${pf.cmcAccess.keyless} keyless)` : ""}</span>
             <span className="pill">{recCount} recorded CMC responses</span>
+            {pf && (
+              <span className={`pill ${liveCount ? "live" : ""}`}>
+                scores from {cmcModeLabel(pf.cmcAccess)}{scoredAt(pf.rifyuh?.generatedAt) ? ` · as of ${scoredAt(pf.rifyuh?.generatedAt)}` : ""}
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -191,6 +221,9 @@ export default function Dashboard() {
           Score = peg stability (0–60: DEX 7d wicks, CMC hourly quotes, spot) + liquidity (0–15) + contract risk (0–15) + payment rails (0–10).
           Hard rules reject an option regardless of score: unsupported scheme, unpinned receiver, unknown asset, over the per-call cap, DEX wick outside ±{pf?.policy.dexWickBandBps ?? wick} bps, spot outside the band right now,
           CMC hourly deviation above {pf?.policy.quoteDeviationMaxBps ?? 50} bps, liquidity below {millions(pf?.policy.minLiquidityUsd ?? 5e6)}, red security findings.
+          Scores are shown to one decimal. This snapshot is <strong>{cmcModeLabel(pf?.cmcAccess)}</strong>{scoredAt(pf?.rifyuh?.generatedAt) ? ` as of ${scoredAt(pf?.rifyuh?.generatedAt)}` : ""}.
+          Live spot, liquidity and 7-day wicks move, so a CLI run a few minutes apart can differ by a few tenths (for example 82.5 vs 82.8).
+          Uncheck “use live CMC data” here, or pass <code>--no-live</code> to the CLI, to compare the same bundled recording.
         </p>
         <div className="table-card">
           <table className="scores-table">
@@ -219,7 +252,7 @@ export default function Dashboard() {
                         </div>
                       )}
                     </td>
-                    <td className="score nowrap">{o.score}</td>
+                    <td className="score nowrap">{formatScore(o.score)}</td>
                     <td><div className={`bar ${o.verdict === "rejected" ? "bad" : ""}`}><span style={{ width: `${Math.max(0, Math.min(100, o.score))}%` }} /></div></td>
                     <td className="mono nowrap" style={{ fontSize: 12 }}>{usd(m?.dexLow7d)} – {usd(m?.dexHigh7d)}</td>
                     <td className="nowrap">{m?.dexWorstWickBps !== null && m?.dexWorstWickBps !== undefined ? `${Math.round(m.dexWorstWickBps)} bps` : "—"}</td>
@@ -245,7 +278,7 @@ export default function Dashboard() {
                 {chosen.components.map((c) => (
                   <tr key={c.id}>
                     <td style={{ width: 200 }}>{c.label}</td>
-                    <td style={{ width: 80 }} className="score">{c.points}/{c.max}</td>
+                    <td style={{ width: 80 }} className="score">{formatScore(c.points)}/{c.max}</td>
                     <td className="reasons">{c.detail}</td>
                   </tr>
                 ))}
@@ -290,7 +323,11 @@ export default function Dashboard() {
           </div>
           <div className="card">
             <h3>Real settled payments</h3>
-            {realReceipts.length ? realReceipts.map((x, i) => <ReceiptView key={i} r={x.receipt} verified />) : (
+            {realReceipts.length ? realReceipts.map((x, i) => (
+              <div key={x.receipt.settlement.txHash ?? i} style={{ marginTop: i ? 18 : 0, paddingTop: i ? 18 : 0, borderTop: i ? "1px solid var(--line, rgba(255,255,255,0.08))" : undefined }}>
+                <ReceiptView r={x.receipt} verified docPath={x.file} />
+              </div>
+            )) : (
               <div className="reasons">No settled payment recorded yet. A real $0.01 CMC x402 payment will be added here with its on-chain tx hash once the throwaway payer is funded.</div>
             )}
           </div>
@@ -314,8 +351,10 @@ export default function Dashboard() {
   );
 }
 
-function ReceiptView({ r, notes, verified }: { r: Receipt; notes?: string[]; verified?: boolean }) {
+function ReceiptView({ r, notes, verified, docPath }: { r: Receipt; notes?: string[]; verified?: boolean; docPath?: string }) {
   const p = r.payment;
+  const doc = docPath ?? "docs/live-receipt.json";
+  const githubDoc = `https://github.com/webski101/rifyuh/blob/main/${doc}`;
   return (
     <div>
       <dl className="kv">
@@ -335,7 +374,16 @@ function ReceiptView({ r, notes, verified }: { r: Receipt; notes?: string[]; ver
             <dt>Verification</dt>
             <dd>
               <span className="pill live">✓ receipt hash valid</span> · <span className="pill live">✓ signature recovers to payer</span> · <span className="pill live">✓ on-chain Transfer of $0.01 USDC to CMC&apos;s receiver</span>
-              <div className="reasons">Checked with <code>npm run verify -- docs/live-receipt.json</code>. <a href="https://github.com/webski101/rifyuh/blob/main/docs/live-receipt.json" target="_blank" rel="noreferrer">Full receipt JSON ↗</a></div>
+              <div className="reasons">Checked with <code>npm run verify -- {doc}</code>. <a href={githubDoc} target="_blank" rel="noreferrer">Full receipt JSON ↗</a></div>
+            </dd>
+          </>
+        )}
+        {r.settlement.txHash && (
+          <>
+            <dt>BaseScan &apos;From&apos;</dt>
+            <dd className="reasons">
+              The transaction&apos;s <em>From</em> address on BaseScan is the x402 facilitator (relayer) that submitted the gasless EIP-3009 authorization, not the payer.
+              The USDC Transfer is from the payer {short(String(p.payer), 6)} to CMC&apos;s receiver {short(String(p.payTo), 6)}.
             </dd>
           </>
         )}

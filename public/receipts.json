@@ -1,5 +1,278 @@
 [
   {
+    "file": "docs/live-receipt-2.json",
+    "receipt": {
+      "kind": "rifyuh-receipt",
+      "version": 1,
+      "mode": "live",
+      "createdAt": "2026-12-04T15:54:42.094Z",
+      "resource": {
+        "url": "https://pro-api.coinmarketcap.com/x402/v3/cryptocurrency/quotes/latest",
+        "description": "Get the latest market quotes for one or more cryptocurrencies."
+      },
+      "decision": {
+        "status": "pay",
+        "optionIndex": 2,
+        "chain": "eip155:8453",
+        "chainName": "Base",
+        "symbol": "USDC",
+        "method": "eip3009",
+        "amountUsd": 0.01,
+        "headline": "Pay $0.01 in USDC on Base via EIP-3009",
+        "why": [
+          "USD Coin on Base via EIP-3009 (gasless) scores 82.8/100, the highest among options that pass every hard rule.",
+          "Its worst DEX hourly wick in 7 days is 11 bps off $1 (low $0.9991, high $1.0011).",
+          "CMC hourly quotes stayed within 5 bps of $1 over 7 days.",
+          "Pool liquidity is $158.9M.",
+          "Rejected U (BNB Smart Chain): DEX traded at $0.9802 (2026-12-04 06:00 UTC), 198 bps off $1; outside the \u00b150 bps band.",
+          "Rejected USD1 (BNB Smart Chain): DEX traded at $0.9335 (2026-11-28 07:00 UTC), 665 bps off $1; outside the \u00b150 bps band; CMC hourly price reached 334 bps off $1 (2026-11-28 07:00 UTC); limit 50 bps."
+        ]
+      },
+      "payment": {
+        "chain": "eip155:8453",
+        "chainName": "Base",
+        "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "symbol": "USDC",
+        "method": "eip3009",
+        "amountAtomic": "10000",
+        "amountUsd": 0.01,
+        "payer": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+        "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+        "nonce": "0xa9e20fdf9fd7e5708d08e26ea3eb1a9861d1254285a06fefc795425c09cc0978",
+        "validBefore": "1796400012"
+      },
+      "typedData": {
+        "domain": {
+          "name": "USD Coin",
+          "version": "2",
+          "chainId": 8453,
+          "verifyingContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+        },
+        "types": {
+          "TransferWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "primaryType": "TransferWithAuthorization",
+        "message": {
+          "from": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+          "to": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1796400012",
+          "nonce": "0xa9e20fdf9fd7e5708d08e26ea3eb1a9861d1254285a06fefc795425c09cc0978"
+        }
+      },
+      "signature": {
+        "value": "0x6410ba778608620f99eea98d824649eef8a4ede99471561096c79cad60999dac2b781151eb3d05f30f9c89c3af6d7fcbbf76781cd1f9366e9ea95029e00ba8b61b",
+        "recoveredSigner": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+        "matchesPayer": true,
+        "simulatedPreview": false
+      },
+      "simulation": {
+        "ok": true,
+        "checks": [
+          {
+            "id": "domain_name",
+            "ok": true,
+            "detail": "on-chain name \"USD Coin\" matches the signed domain"
+          },
+          {
+            "id": "domain_version",
+            "ok": true,
+            "detail": "on-chain version \"2\" matches"
+          },
+          {
+            "id": "balance",
+            "ok": true,
+            "detail": "payer holds 0.196566 tokens; needs 0.01"
+          },
+          {
+            "id": "nonce_unused",
+            "ok": true,
+            "detail": "nonce unused on-chain"
+          },
+          {
+            "id": "eth_call",
+            "ok": true,
+            "detail": "eth_call of transferWithAuthorization succeeds"
+          }
+        ],
+        "onchainDomain": {
+          "name": "USD Coin",
+          "version": "2",
+          "decimals": 6
+        },
+        "balanceAtomic": "196566",
+        "balanceUsd": 0.196566,
+        "nonceUsedOnchain": false,
+        "ethCall": "success"
+      },
+      "settlement": {
+        "status": "settled",
+        "httpStatus": 200,
+        "txHash": "0xc5959ae016247649c50014a57aaf44de18bee606459606066823ac72cfca0d80",
+        "explorerUrl": "https://basescan.org/tx/0xc5959ae016247649c50014a57aaf44de18bee606459606066823ac72cfca0d80",
+        "network": null,
+        "raw": {
+          "success": true,
+          "txHash": "0xc5959ae016247649c50014a57aaf44de18bee606459606066823ac72cfca0d80",
+          "networkId": "eip155:8453",
+          "x402FlowId": "08af4f46-8a77-43f7-827f-4090ab77a7ef"
+        }
+      },
+      "evidence": {
+        "dataSources": [
+          {
+            "assetId": "BASE_USDC",
+            "live": [
+              "/v1/dex/security/detail",
+              "/v1/dex/holders/count",
+              "/v1/k-line/candles",
+              "/v1/dex/token",
+              "/v3/cryptocurrency/quotes/historical"
+            ],
+            "recorded": [],
+            "missing": [],
+            "notes": [],
+            "via": {
+              "pro": [
+                "/v1/dex/security/detail",
+                "/v1/dex/holders/count",
+                "/v1/k-line/candles",
+                "/v1/dex/token",
+                "/v3/cryptocurrency/quotes/historical"
+              ],
+              "keyless": []
+            },
+            "recordedAt": null
+          },
+          {
+            "assetId": "BSC_USDT",
+            "live": [
+              "/v1/dex/security/detail",
+              "/v1/dex/token",
+              "/v1/dex/holders/count",
+              "/v1/k-line/candles",
+              "/v3/cryptocurrency/quotes/historical"
+            ],
+            "recorded": [],
+            "missing": [],
+            "notes": [],
+            "via": {
+              "pro": [
+                "/v1/dex/security/detail",
+                "/v1/dex/token",
+                "/v1/dex/holders/count",
+                "/v1/k-line/candles",
+                "/v3/cryptocurrency/quotes/historical"
+              ],
+              "keyless": []
+            },
+            "recordedAt": null
+          },
+          {
+            "assetId": "BSC_USDC",
+            "live": [
+              "/v1/dex/security/detail",
+              "/v1/dex/holders/count",
+              "/v1/dex/token",
+              "/v1/k-line/candles",
+              "/v3/cryptocurrency/quotes/historical"
+            ],
+            "recorded": [],
+            "missing": [],
+            "notes": [],
+            "via": {
+              "pro": [
+                "/v1/dex/security/detail",
+                "/v1/dex/holders/count",
+                "/v1/dex/token",
+                "/v1/k-line/candles",
+                "/v3/cryptocurrency/quotes/historical"
+              ],
+              "keyless": []
+            },
+            "recordedAt": null
+          },
+          {
+            "assetId": "BSC_USD1",
+            "live": [
+              "/v1/dex/security/detail",
+              "/v1/dex/holders/count",
+              "/v1/k-line/candles",
+              "/v1/dex/token",
+              "/v3/cryptocurrency/quotes/historical"
+            ],
+            "recorded": [],
+            "missing": [],
+            "notes": [],
+            "via": {
+              "pro": [
+                "/v1/dex/security/detail",
+                "/v1/dex/holders/count",
+                "/v1/k-line/candles",
+                "/v1/dex/token",
+                "/v3/cryptocurrency/quotes/historical"
+              ],
+              "keyless": []
+            },
+            "recordedAt": null
+          },
+          {
+            "assetId": "BSC_U",
+            "live": [
+              "/v1/dex/security/detail",
+              "/v1/dex/token",
+              "/v1/dex/holders/count",
+              "/v1/k-line/candles",
+              "/v3/cryptocurrency/quotes/historical"
+            ],
+            "recorded": [],
+            "missing": [],
+            "notes": [],
+            "via": {
+              "pro": [
+                "/v1/dex/security/detail",
+                "/v1/dex/token",
+                "/v1/dex/holders/count",
+                "/v1/k-line/candles",
+                "/v3/cryptocurrency/quotes/historical"
+              ],
+              "keyless": []
+            },
+            "recordedAt": null
+          }
+        ]
+      },
+      "receiptHash": "0x073dcf0815d0186046743d43d8f329503a9c47559514084cf6665c0ede82479e"
+    }
+  },
+  {
+    "file": "docs/live-receipt.json",
     "receipt": {
       "kind": "rifyuh-receipt",
       "version": 1,

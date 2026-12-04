@@ -5,7 +5,8 @@ import { Command } from "commander";
 import { privateKeyToAccount } from "viem/accounts";
 import type { Hex } from "viem";
 import { decodeChallenge, type Challenge } from "../core/challenge";
-import { preflight, recordedChallenge } from "../core/preflight";
+import { cmcDataModeLabel, preflight, recordedChallenge } from "../core/preflight";
+import { formatScore } from "../core/score";
 import { SpendLedger } from "../core/ledger";
 import { rifyuhPay } from "../core/x402pay";
 import { verifyReceipt, type Receipt } from "../core/receipt";
@@ -65,7 +66,7 @@ program
     for (const i of r.ranking) {
       const x = r.options[i];
       console.log(
-        ` ${String(x.index).padEnd(2)} ${x.chainName.padEnd(18)} ${x.symbol.padEnd(6)} ${x.method.padEnd(9)} ${String(x.score).padStart(5)}  ${x.verdict}${
+        ` ${String(x.index).padEnd(2)} ${x.chainName.padEnd(18)} ${x.symbol.padEnd(6)} ${x.method.padEnd(9)} ${formatScore(x.score).padStart(5)}  ${x.verdict}${
           x.verdict === "rejected" ? "  ← " + x.reasons.filter((q) => q.kind === "hard_reject").map((q) => q.message).join("; ") : ""
         }`,
       );
@@ -73,8 +74,12 @@ program
     console.log("\nWhy:");
     for (const w of r.decision.why) console.log(` - ${w}`);
     const src = r.dataSources.map((d) => `${d.assetId}: ${d.live.length} live (${d.via?.pro.length ?? 0} pro) / ${d.recorded.length} recorded`).join(", ");
-    console.log(`\nCMC data: ${src}`);
+    console.log(`\nScore basis: ${cmcDataModeLabel(r.cmcAccess)} · scored at ${r.rifyuh.generatedAt}`);
+    console.log(`CMC data: ${src}`);
     console.log(`CMC API key configured: ${r.cmcAccess.keyConfigured ? "yes" : "no"}`);
+    if (r.cmcAccess.recorded && r.cmcAccess.pro + r.cmcAccess.keyless === 0) {
+      console.log("Note: recorded scores can differ from the live dashboard (spot, liquidity and 7d wicks move). Toggle live data off on the dashboard to compare the same snapshot.");
+    }
   });
 
 program

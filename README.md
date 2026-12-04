@@ -59,6 +59,14 @@ Built for the CoinMarketCap **Build with CMC: API Hackathon** (Round 2), track *
 ±50 bps; CMC hourly deviation above 50 bps; pool liquidity below $5M; red CMC security findings
 (honeypot, rug pull, scam, fake token…). Ranking: eligible first, then score, then EIP-3009 before Permit2.
 
+Scores are always printed to one decimal (so 83 is `83.0`). The CLI and the dashboard use the same
+function. Live scores move by a few tenths as CMC spot, liquidity and 7-day wicks refresh — a CLI
+run and a dashboard load a few minutes apart can read 82.5 vs 82.8 even though both are live. Each
+output labels the basis (`live, CoinMarketCap Pro API` vs `recorded CMC snapshots`) and the time
+the snapshot was scored. Use `--no-live` / uncheck “use live CMC data” to compare the same bundled
+recording.
+
+
 Security-scan flags are scored on findings, not CMC's overall label: CMC labels U "safe" even though its
 scan lists blacklist, pausable, mintable and upgradeable, and CMC labels Base USDC "caution" with the same list.
 
@@ -167,7 +175,16 @@ tests/         vitest
 
 ## Receipts
 
-- **Live settled payment ($0.01 to CMC x402, Base USDC via EIP-3009), 2026-12-04 16:17 WAT (15:17 UTC):**
+- **Second live payment ($0.01 to CMC x402, Base USDC via EIP-3009), 2026-12-04 16:54 WAT (15:54 UTC):**
+  [BaseScan tx 0xc5959ae016247649c50014a57aaf44de18bee606459606066823ac72cfca0d80](https://basescan.org/tx/0xc5959ae016247649c50014a57aaf44de18bee606459606066823ac72cfca0d80)
+  (Base block 66,046,543, status success). Receipt: `docs/live-receipt-2.json`. Receipt hash
+  `0x073dcf0815d0186046743d43d8f329503a9c47559514084cf6665c0ede82479e`. `npm run verify` result:
+  receipt hash valid ✓, signature recovers to the payer ✓, on-chain tx success with a matching Transfer
+  of 0.01 USDC from `0xc355…7C1a` to CMC's receiver `0x3C5f…3eeA` ✓. This run scored on **live Pro API**
+  data (82.8/100). On BaseScan, the transaction *From* address is the x402 facilitator (relayer) that
+  submitted the gasless EIP-3009 authorization, not the payer.
+
+- **First live payment ($0.01 to CMC x402, Base USDC via EIP-3009), 2026-12-04 16:17 WAT (15:17 UTC):**
   [BaseScan tx 0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e](https://basescan.org/tx/0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e)
   (Base block 66,035,487, status success). CMC returned HTTP 200 with `payment-response` settlement
   `success: true`. Receipt: `docs/live-receipt.json` (also shown on the [live dashboard](https://rifyuh.vercel.app/#receipts)).
