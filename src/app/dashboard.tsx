@@ -290,7 +290,7 @@ export default function Dashboard() {
           </div>
           <div className="card">
             <h3>Real settled payments</h3>
-            {realReceipts.length ? realReceipts.map((x, i) => <ReceiptView key={i} r={x.receipt} />) : (
+            {realReceipts.length ? realReceipts.map((x, i) => <ReceiptView key={i} r={x.receipt} verified />) : (
               <div className="reasons">No settled payment recorded yet. A real $0.01 CMC x402 payment will be added here with its on-chain tx hash once the throwaway payer is funded.</div>
             )}
           </div>
@@ -314,7 +314,7 @@ export default function Dashboard() {
   );
 }
 
-function ReceiptView({ r, notes }: { r: Receipt; notes?: string[] }) {
+function ReceiptView({ r, notes, verified }: { r: Receipt; notes?: string[]; verified?: boolean }) {
   const p = r.payment;
   return (
     <div>
@@ -328,8 +328,17 @@ function ReceiptView({ r, notes }: { r: Receipt; notes?: string[] }) {
         <dt>Signature recovers</dt><dd>{r.signature.matchesPayer === null ? "—" : r.signature.matchesPayer ? "✓ to payer" : "✗ mismatch"}{r.signature.simulatedPreview ? " (preview key)" : ""}</dd>
         <dt>Settlement</dt><dd>
           {r.settlement.status}
-          {r.settlement.txHash && <> · <a href={r.settlement.explorerUrl ?? "#"} target="_blank" rel="noreferrer" className="mono">{short(r.settlement.txHash, 10)}</a></>}
+          {r.settlement.txHash && <> · <a href={r.settlement.explorerUrl ?? "#"} target="_blank" rel="noreferrer" className="mono">{r.settlement.txHash}</a> (BaseScan)</>}
         </dd>
+        {verified && (
+          <>
+            <dt>Verification</dt>
+            <dd>
+              <span className="pill live">✓ receipt hash valid</span> · <span className="pill live">✓ signature recovers to payer</span> · <span className="pill live">✓ on-chain Transfer of $0.01 USDC to CMC&apos;s receiver</span>
+              <div className="reasons">Checked with <code>npm run verify -- docs/live-receipt.json</code>. <a href="https://github.com/webski101/rifyuh/blob/main/docs/live-receipt.json" target="_blank" rel="noreferrer">Full receipt JSON ↗</a></div>
+            </dd>
+          </>
+        )}
         <dt>Receipt hash</dt><dd className="mono">{short(r.receiptHash, 10)}</dd>
       </dl>
       {r.simulation && (

@@ -1,0 +1,1178 @@
+{
+  "receipt": {
+    "kind": "rifyuh-receipt",
+    "version": 1,
+    "mode": "live",
+    "createdAt": "2026-12-04T15:17:50.989Z",
+    "resource": {
+      "url": "https://pro-api.coinmarketcap.com/x402/v3/cryptocurrency/quotes/latest",
+      "description": "Get the latest market quotes for one or more cryptocurrencies."
+    },
+    "decision": {
+      "status": "pay",
+      "optionIndex": 2,
+      "chain": "eip155:8453",
+      "chainName": "Base",
+      "symbol": "USDC",
+      "method": "eip3009",
+      "amountUsd": 0.01,
+      "headline": "Pay $0.01 in USDC on Base via EIP-3009",
+      "why": [
+        "USD Coin on Base via EIP-3009 (gasless) scores 83/100, the highest among options that pass every hard rule.",
+        "Its worst DEX hourly wick in 7 days is 10 bps off $1 (low $0.9991, high $1.0010).",
+        "CMC hourly quotes stayed within 5 bps of $1 over 7 days.",
+        "Pool liquidity is $168.4M.",
+        "Rejected U (BNB Smart Chain): DEX traded at $0.9805 (2026-12-03 20:00 UTC), 195 bps off $1; outside the ±50 bps band.",
+        "Rejected USD1 (BNB Smart Chain): DEX traded at $0.9335 (2026-11-28 07:00 UTC), 665 bps off $1; outside the ±50 bps band; CMC hourly price reached 131 bps off $1 (2026-11-28 07:45 UTC); limit 50 bps."
+      ]
+    },
+    "payment": {
+      "chain": "eip155:8453",
+      "chainName": "Base",
+      "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "symbol": "USDC",
+      "method": "eip3009",
+      "amountAtomic": "10000",
+      "amountUsd": 0.01,
+      "payer": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+      "payTo": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+      "nonce": "0xc48852d262d7c77d4b55aa0202b6fcebb7ceca519b1456e9c328dabc23a49f41",
+      "validBefore": "1796397800"
+    },
+    "typedData": {
+      "domain": {
+        "name": "USD Coin",
+        "version": "2",
+        "chainId": 8453,
+        "verifyingContract": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+      },
+      "types": {
+        "TransferWithAuthorization": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "validAfter",
+            "type": "uint256"
+          },
+          {
+            "name": "validBefore",
+            "type": "uint256"
+          },
+          {
+            "name": "nonce",
+            "type": "bytes32"
+          }
+        ]
+      },
+      "primaryType": "TransferWithAuthorization",
+      "message": {
+        "from": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+        "to": "0x3C5f3a6cE224BB89D72f5EB4232ecC27F67B3eeA",
+        "value": "10000",
+        "validAfter": "0",
+        "validBefore": "1796397800",
+        "nonce": "0xc48852d262d7c77d4b55aa0202b6fcebb7ceca519b1456e9c328dabc23a49f41"
+      }
+    },
+    "signature": {
+      "value": "0xc3785104d4fd8d1b263397fffc068d62d9f308597444dea98fbad48af17eb15736661d89c0fc1d01843891ef9e1a1487e39132cf96907062cf43ce9875c398391c",
+      "recoveredSigner": "0xc355A47bf686BA1C5999bC8059e90E6079537C1a",
+      "matchesPayer": true,
+      "simulatedPreview": false
+    },
+    "simulation": {
+      "ok": true,
+      "checks": [
+        {
+          "id": "domain_name",
+          "ok": true,
+          "detail": "on-chain name \"USD Coin\" matches the signed domain"
+        },
+        {
+          "id": "domain_version",
+          "ok": true,
+          "detail": "on-chain version \"2\" matches"
+        },
+        {
+          "id": "balance",
+          "ok": true,
+          "detail": "payer holds 0.206566 tokens; needs 0.01"
+        },
+        {
+          "id": "nonce_unused",
+          "ok": true,
+          "detail": "nonce unused on-chain"
+        },
+        {
+          "id": "eth_call",
+          "ok": true,
+          "detail": "eth_call of transferWithAuthorization succeeds"
+        }
+      ],
+      "onchainDomain": {
+        "name": "USD Coin",
+        "version": "2",
+        "decimals": 6
+      },
+      "balanceAtomic": "206566",
+      "balanceUsd": 0.206566,
+      "nonceUsedOnchain": false,
+      "ethCall": "success"
+    },
+    "settlement": {
+      "status": "settled",
+      "httpStatus": 200,
+      "txHash": "0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e",
+      "explorerUrl": "https://basescan.org/tx/0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e",
+      "network": null,
+      "raw": {
+        "success": true,
+        "txHash": "0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e",
+        "networkId": "eip155:8453",
+        "x402FlowId": "5ee9e23a-a524-4fba-8b2c-1d6128f12e4c"
+      }
+    },
+    "evidence": {
+      "dataSources": [
+        {
+          "assetId": "BASE_USDC",
+          "live": [],
+          "recorded": [
+            "/v1/dex/security/detail",
+            "/v1/dex/holders/count",
+            "/v1/dex/token",
+            "/v1/k-line/candles",
+            "/v3/cryptocurrency/quotes/historical"
+          ],
+          "missing": [],
+          "notes": [],
+          "via": {
+            "pro": [],
+            "keyless": []
+          },
+          "recordedAt": "2026-12-04T00:49:29.649Z"
+        },
+        {
+          "assetId": "BSC_USDT",
+          "live": [],
+          "recorded": [
+            "/v1/dex/holders/count",
+            "/v1/dex/security/detail",
+            "/v1/dex/token",
+            "/v1/k-line/candles",
+            "/v3/cryptocurrency/quotes/historical"
+          ],
+          "missing": [],
+          "notes": [],
+          "via": {
+            "pro": [],
+            "keyless": []
+          },
+          "recordedAt": "2026-12-04T00:50:29.606Z"
+        },
+        {
+          "assetId": "BSC_USDC",
+          "live": [],
+          "recorded": [
+            "/v1/dex/security/detail",
+            "/v1/k-line/candles",
+            "/v1/dex/holders/count",
+            "/v1/dex/token",
+            "/v3/cryptocurrency/quotes/historical"
+          ],
+          "missing": [],
+          "notes": [],
+          "via": {
+            "pro": [],
+            "keyless": []
+          },
+          "recordedAt": "2026-12-04T00:51:29.632Z"
+        },
+        {
+          "assetId": "BSC_USD1",
+          "live": [],
+          "recorded": [
+            "/v1/dex/holders/count",
+            "/v1/k-line/candles",
+            "/v1/dex/token",
+            "/v1/dex/security/detail",
+            "/v3/cryptocurrency/quotes/historical"
+          ],
+          "missing": [],
+          "notes": [],
+          "via": {
+            "pro": [],
+            "keyless": []
+          },
+          "recordedAt": "2026-12-04T00:52:29.437Z"
+        },
+        {
+          "assetId": "BSC_U",
+          "live": [],
+          "recorded": [
+            "/v1/k-line/candles",
+            "/v1/dex/security/detail",
+            "/v1/dex/holders/count",
+            "/v1/dex/token",
+            "/v3/cryptocurrency/quotes/historical"
+          ],
+          "missing": [],
+          "notes": [],
+          "via": {
+            "pro": [],
+            "keyless": []
+          },
+          "recordedAt": "2026-12-04T00:53:29.744Z"
+        }
+      ]
+    },
+    "receiptHash": "0xa96a80b238233de325d9bb49d8434f3ed7c0b11bf56a542cfc254f0c89bb0a02"
+  },
+  "preflight": {
+    "rifyuh": {
+      "version": "0.1.0",
+      "generatedAt": "2026-12-04T15:17:50.966Z"
+    },
+    "resource": {
+      "url": "https://pro-api.coinmarketcap.com/x402/v3/cryptocurrency/quotes/latest",
+      "description": "Get the latest market quotes for one or more cryptocurrencies."
+    },
+    "policy": {
+      "maxUsdPerCall": 0.05,
+      "maxUsdPerDay": 1,
+      "dexWickBandBps": 50,
+      "quoteDeviationMaxBps": 50,
+      "minLiquidityUsd": 5000000,
+      "redSecurityHits": [
+        "honeypot",
+        "rug_pull",
+        "scam",
+        "fake_token",
+        "malicious_creator",
+        "selfdestruct",
+        "hack"
+      ],
+      "allowPermit2": true,
+      "pinnedPayTo": [
+        "0x3c5f3a6ce224bb89d72f5eb4232ecc27f67b3eea"
+      ]
+    },
+    "decision": {
+      "status": "pay",
+      "optionIndex": 2,
+      "chain": "eip155:8453",
+      "chainName": "Base",
+      "symbol": "USDC",
+      "method": "eip3009",
+      "amountUsd": 0.01,
+      "headline": "Pay $0.01 in USDC on Base via EIP-3009",
+      "why": [
+        "USD Coin on Base via EIP-3009 (gasless) scores 83/100, the highest among options that pass every hard rule.",
+        "Its worst DEX hourly wick in 7 days is 10 bps off $1 (low $0.9991, high $1.0010).",
+        "CMC hourly quotes stayed within 5 bps of $1 over 7 days.",
+        "Pool liquidity is $168.4M.",
+        "Rejected U (BNB Smart Chain): DEX traded at $0.9805 (2026-12-03 20:00 UTC), 195 bps off $1; outside the ±50 bps band.",
+        "Rejected USD1 (BNB Smart Chain): DEX traded at $0.9335 (2026-11-28 07:00 UTC), 665 bps off $1; outside the ±50 bps band; CMC hourly price reached 131 bps off $1 (2026-11-28 07:45 UTC); limit 50 bps."
+      ]
+    },
+    "options": [
+      {
+        "index": 0,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "U",
+        "assetId": "BSC_U",
+        "assetName": "United Stables",
+        "token": "0xce24439f2d9c6a2289f741120fe202248b666666",
+        "method": "permit2",
+        "methodLabel": "permit2-exact",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "rejected",
+        "score": 40.5,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 0.7,
+            "max": 30,
+            "detail": "worst hourly wick $0.9805 (2026-12-03 20:00 UTC) = 195 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 15.6,
+            "max": 20,
+            "detail": "range $0.9978–$0.9997, worst 22 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 9.7,
+            "max": 10,
+            "detail": "now $0.99986 (1 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 6.5,
+            "max": 15,
+            "detail": "$19.9M pool liquidity, 0.09M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Blacklist Restrictions Found; On-Chain Token Trading May Be Paused; Mintable Detected; Contract Upgradeable"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 3,
+            "max": 10,
+            "detail": "Permit2, needs on-chain approval"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "method_label",
+            "kind": "info",
+            "message": "server labels method \"permit2-exact\"; Rifyuh normalises it to permit2 (some SDKs treat any non-\"permit2\" label as EIP-3009)"
+          },
+          {
+            "rule": "permit2_needs_approval",
+            "kind": "penalty",
+            "points": -3,
+            "message": "Permit2 route needs a prior on-chain token approval (one extra on-chain tx, costs gas)"
+          },
+          {
+            "rule": "dex_wick_band",
+            "kind": "hard_reject",
+            "message": "DEX traded at $0.9805 (2026-12-03 20:00 UTC), 195 bps off $1; outside the ±50 bps band"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Blacklist Restrictions Found"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "On-Chain Token Trading May Be Paused"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Contract Upgradeable"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9998576901296151,
+          "spotDevBps": 1.423098703848824,
+          "dexLow7d": 0.9804699974318587,
+          "dexHigh7d": 1.0182819436042514,
+          "dexWorstWickBps": 195.30002568141302,
+          "dexWorstWickAt": "2026-12-03T20:00:00Z",
+          "dexLow24h": 0.9804699974318587,
+          "dexHigh24h": 1.0182819436042514,
+          "quoteMin7d": 0.9978096007211995,
+          "quoteMax7d": 0.9996643053375466,
+          "quoteWorstDevBps": 21.90399278800492,
+          "quoteWorstAt": "2026-12-03T12:45:00Z",
+          "liquidityUsd": 19909537.0605521,
+          "holders": 87828,
+          "securityHits": [
+            "Blacklist Restrictions Found",
+            "On-Chain Token Trading May Be Paused",
+            "Mintable Detected",
+            "Contract Upgradeable"
+          ],
+          "securityLevel": "safe",
+          "securityUnavailable": false
+        }
+      },
+      {
+        "index": 1,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "U",
+        "assetId": "BSC_U",
+        "assetName": "United Stables",
+        "token": "0xce24439f2d9c6a2289f741120fe202248b666666",
+        "method": "eip3009",
+        "methodLabel": "eip3009",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "rejected",
+        "score": 47.5,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 0.7,
+            "max": 30,
+            "detail": "worst hourly wick $0.9805 (2026-12-03 20:00 UTC) = 195 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 15.6,
+            "max": 20,
+            "detail": "range $0.9978–$0.9997, worst 22 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 9.7,
+            "max": 10,
+            "detail": "now $0.99986 (1 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 6.5,
+            "max": 15,
+            "detail": "$19.9M pool liquidity, 0.09M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Blacklist Restrictions Found; On-Chain Token Trading May Be Paused; Mintable Detected; Contract Upgradeable"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 10,
+            "max": 10,
+            "detail": "EIP-3009 signed authorization, gasless for the payer"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "dex_wick_band",
+            "kind": "hard_reject",
+            "message": "DEX traded at $0.9805 (2026-12-03 20:00 UTC), 195 bps off $1; outside the ±50 bps band"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Blacklist Restrictions Found"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "On-Chain Token Trading May Be Paused"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Contract Upgradeable"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9998576901296151,
+          "spotDevBps": 1.423098703848824,
+          "dexLow7d": 0.9804699974318587,
+          "dexHigh7d": 1.0182819436042514,
+          "dexWorstWickBps": 195.30002568141302,
+          "dexWorstWickAt": "2026-12-03T20:00:00Z",
+          "dexLow24h": 0.9804699974318587,
+          "dexHigh24h": 1.0182819436042514,
+          "quoteMin7d": 0.9978096007211995,
+          "quoteMax7d": 0.9996643053375466,
+          "quoteWorstDevBps": 21.90399278800492,
+          "quoteWorstAt": "2026-12-03T12:45:00Z",
+          "liquidityUsd": 19909537.0605521,
+          "holders": 87828,
+          "securityHits": [
+            "Blacklist Restrictions Found",
+            "On-Chain Token Trading May Be Paused",
+            "Mintable Detected",
+            "Contract Upgradeable"
+          ],
+          "securityLevel": "safe",
+          "securityUnavailable": false
+        }
+      },
+      {
+        "index": 2,
+        "chain": "eip155:8453",
+        "chainName": "Base",
+        "symbol": "USDC",
+        "assetId": "BASE_USDC",
+        "assetName": "USD Coin",
+        "token": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "method": "eip3009",
+        "methodLabel": "eip3009",
+        "amountAtomic": "10000",
+        "decimals": 6,
+        "nominalUsd": 0.01,
+        "verdict": "eligible",
+        "score": 83,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 28.5,
+            "max": 30,
+            "detail": "worst hourly wick $1.0010 (2026-12-03 10:00 UTC) = 10 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 19,
+            "max": 20,
+            "detail": "range $0.9995–$1.0002, worst 5 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 9.4,
+            "max": 10,
+            "detail": "now $0.99971 (3 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 11.1,
+            "max": 15,
+            "detail": "$168.4M pool liquidity, 12.85M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Blacklist Restrictions Found; On-Chain Token Trading May Be Paused; Mintable Detected; Contract Upgradeable"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 10,
+            "max": 10,
+            "detail": "EIP-3009 signed authorization, gasless for the payer"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Blacklist Restrictions Found"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "On-Chain Token Trading May Be Paused"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Contract Upgradeable"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9997099311429684,
+          "spotDevBps": 2.9006885703164453,
+          "dexLow7d": 0.9991037126853984,
+          "dexHigh7d": 1.0010189540008678,
+          "dexWorstWickBps": 10.189540008678222,
+          "dexWorstWickAt": "2026-12-03T10:00:00Z",
+          "dexLow24h": 0.9991037126853984,
+          "dexHigh24h": 1.0022124146885394,
+          "quoteMin7d": 0.9994880971302725,
+          "quoteMax7d": 1.0002420234047724,
+          "quoteWorstDevBps": 5.119028697274652,
+          "quoteWorstAt": "2026-12-03T13:45:00Z",
+          "liquidityUsd": 168352422.10435548,
+          "holders": 12850634,
+          "securityHits": [
+            "Blacklist Restrictions Found",
+            "On-Chain Token Trading May Be Paused",
+            "Mintable Detected",
+            "Contract Upgradeable"
+          ],
+          "securityLevel": "caution",
+          "securityUnavailable": false
+        }
+      },
+      {
+        "index": 3,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "USDC",
+        "assetId": "BSC_USDC",
+        "assetName": "Binance-Peg USD Coin",
+        "token": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+        "method": "permit2",
+        "methodLabel": "permit2-exact",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "eligible",
+        "score": 78.1,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 27.4,
+            "max": 30,
+            "detail": "worst hourly wick $1.0017 (2026-12-01 02:00 UTC) = 17 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 19,
+            "max": 20,
+            "detail": "range $0.9995–$1.0002, worst 5 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 9.5,
+            "max": 10,
+            "detail": "now $1.00024 (2 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 9.2,
+            "max": 15,
+            "detail": "$68.7M pool liquidity, 5.19M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 10,
+            "max": 15,
+            "detail": "CMC has no security scan for this contract (neutral)"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 3,
+            "max": 10,
+            "detail": "Permit2, needs on-chain approval"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "method_label",
+            "kind": "info",
+            "message": "server labels method \"permit2-exact\"; Rifyuh normalises it to permit2 (some SDKs treat any non-\"permit2\" label as EIP-3009)"
+          },
+          {
+            "rule": "permit2_needs_approval",
+            "kind": "penalty",
+            "points": -3,
+            "message": "Permit2 route needs a prior on-chain token approval (one extra on-chain tx, costs gas)"
+          }
+        ],
+        "metrics": {
+          "spot": 1.0002370882755196,
+          "spotDevBps": 2.3708827551960354,
+          "dexLow7d": 0.9985505386047546,
+          "dexHigh7d": 1.0017015596666414,
+          "dexWorstWickBps": 17.01559666641428,
+          "dexWorstWickAt": "2026-12-01T02:00:00Z",
+          "dexLow24h": 0.9985505386047546,
+          "dexHigh24h": 1.0022124146885394,
+          "quoteMin7d": 0.9994880971302725,
+          "quoteMax7d": 1.0002420234047724,
+          "quoteWorstDevBps": 5.119028697274652,
+          "quoteWorstAt": "2026-12-03T13:45:00Z",
+          "liquidityUsd": 68651906.29442501,
+          "holders": 5191187,
+          "securityHits": [],
+          "securityLevel": "unknown",
+          "securityUnavailable": true
+        }
+      },
+      {
+        "index": 4,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "USD1",
+        "assetId": "BSC_USD1",
+        "assetName": "World Liberty Financial USD",
+        "token": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "method": "permit2",
+        "methodLabel": "permit2-exact",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "rejected",
+        "score": 21.2,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 0,
+            "max": 30,
+            "detail": "worst hourly wick $0.9335 (2026-11-28 07:00 UTC) = 665 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 0,
+            "max": 20,
+            "detail": "range $0.9869–$1.0000, worst 131 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 5.8,
+            "max": 10,
+            "detail": "now $0.99790 (21 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 4.9,
+            "max": 15,
+            "detail": "$9.4M pool liquidity, 0.49M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 7.5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Blacklist Restrictions Found; On-Chain Token Trading May Be Paused; Mintable Detected"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 3,
+            "max": 10,
+            "detail": "Permit2, needs on-chain approval"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "method_label",
+            "kind": "info",
+            "message": "server labels method \"permit2-exact\"; Rifyuh normalises it to permit2 (some SDKs treat any non-\"permit2\" label as EIP-3009)"
+          },
+          {
+            "rule": "permit2_needs_approval",
+            "kind": "penalty",
+            "points": -3,
+            "message": "Permit2 route needs a prior on-chain token approval (one extra on-chain tx, costs gas)"
+          },
+          {
+            "rule": "dex_wick_band",
+            "kind": "hard_reject",
+            "message": "DEX traded at $0.9335 (2026-11-28 07:00 UTC), 665 bps off $1; outside the ±50 bps band"
+          },
+          {
+            "rule": "quote_deviation",
+            "kind": "hard_reject",
+            "message": "CMC hourly price reached 131 bps off $1 (2026-11-28 07:45 UTC); limit 50 bps"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Blacklist Restrictions Found"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "On-Chain Token Trading May Be Paused"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9978994198461265,
+          "spotDevBps": 21.00580153873488,
+          "dexLow7d": 0.9335043128821197,
+          "dexHigh7d": 1.000364952732373,
+          "dexWorstWickBps": 664.9568711788035,
+          "dexWorstWickAt": "2026-11-28T07:00:00Z",
+          "dexLow24h": 0.9961591226124678,
+          "dexHigh24h": 1.0001046324053773,
+          "quoteMin7d": 0.986898542009563,
+          "quoteMax7d": 0.9999800887363436,
+          "quoteWorstDevBps": 131.0145799043705,
+          "quoteWorstAt": "2026-11-28T07:45:00Z",
+          "liquidityUsd": 9364819.597442713,
+          "holders": 487086,
+          "securityHits": [
+            "Blacklist Restrictions Found",
+            "On-Chain Token Trading May Be Paused",
+            "Mintable Detected"
+          ],
+          "securityLevel": "caution",
+          "securityUnavailable": false
+        }
+      },
+      {
+        "index": 5,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "USD1",
+        "assetId": "BSC_USD1",
+        "assetName": "World Liberty Financial USD",
+        "token": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d",
+        "method": "eip3009",
+        "methodLabel": "eip3009",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "rejected",
+        "score": 28.2,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 0,
+            "max": 30,
+            "detail": "worst hourly wick $0.9335 (2026-11-28 07:00 UTC) = 665 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 0,
+            "max": 20,
+            "detail": "range $0.9869–$1.0000, worst 131 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 5.8,
+            "max": 10,
+            "detail": "now $0.99790 (21 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 4.9,
+            "max": 15,
+            "detail": "$9.4M pool liquidity, 0.49M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 7.5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Blacklist Restrictions Found; On-Chain Token Trading May Be Paused; Mintable Detected"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 10,
+            "max": 10,
+            "detail": "EIP-3009 signed authorization, gasless for the payer"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "dex_wick_band",
+            "kind": "hard_reject",
+            "message": "DEX traded at $0.9335 (2026-11-28 07:00 UTC), 665 bps off $1; outside the ±50 bps band"
+          },
+          {
+            "rule": "quote_deviation",
+            "kind": "hard_reject",
+            "message": "CMC hourly price reached 131 bps off $1 (2026-11-28 07:45 UTC); limit 50 bps"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Blacklist Restrictions Found"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "On-Chain Token Trading May Be Paused"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9978994198461265,
+          "spotDevBps": 21.00580153873488,
+          "dexLow7d": 0.9335043128821197,
+          "dexHigh7d": 1.000364952732373,
+          "dexWorstWickBps": 664.9568711788035,
+          "dexWorstWickAt": "2026-11-28T07:00:00Z",
+          "dexLow24h": 0.9961591226124678,
+          "dexHigh24h": 1.0001046324053773,
+          "quoteMin7d": 0.986898542009563,
+          "quoteMax7d": 0.9999800887363436,
+          "quoteWorstDevBps": 131.0145799043705,
+          "quoteWorstAt": "2026-11-28T07:45:00Z",
+          "liquidityUsd": 9364819.597442713,
+          "holders": 487086,
+          "securityHits": [
+            "Blacklist Restrictions Found",
+            "On-Chain Token Trading May Be Paused",
+            "Mintable Detected"
+          ],
+          "securityLevel": "caution",
+          "securityUnavailable": false
+        }
+      },
+      {
+        "index": 6,
+        "chain": "eip155:56",
+        "chainName": "BNB Smart Chain",
+        "symbol": "USDT",
+        "assetId": "BSC_USDT",
+        "assetName": "Tether USD (BSC-USD)",
+        "token": "0x55d398326f99059ff775485246999027b3197955",
+        "method": "permit2",
+        "methodLabel": "permit2-exact",
+        "amountAtomic": "10000000000000000",
+        "decimals": 18,
+        "nominalUsd": 0.01,
+        "verdict": "eligible",
+        "score": 74,
+        "components": [
+          {
+            "id": "dex_wick",
+            "label": "DEX 7d wick",
+            "points": 26.1,
+            "max": 30,
+            "detail": "worst hourly wick $0.9974 (2026-12-03 12:00 UTC) = 26 bps off $1"
+          },
+          {
+            "id": "quote_dev",
+            "label": "CMC hourly quotes 7d",
+            "points": 15.8,
+            "max": 20,
+            "detail": "range $0.9979–$0.9994, worst 21 bps off $1"
+          },
+          {
+            "id": "spot",
+            "label": "Spot peg",
+            "points": 6.2,
+            "max": 10,
+            "detail": "now $0.99810 (19 bps off $1)"
+          },
+          {
+            "id": "liquidity",
+            "label": "Liquidity",
+            "points": 10.4,
+            "max": 15,
+            "detail": "$121.3M pool liquidity, 84.99M holders"
+          },
+          {
+            "id": "contract",
+            "label": "Contract risk",
+            "points": 12.5,
+            "max": 15,
+            "detail": "CMC flags (yellow): Mintable Detected"
+          },
+          {
+            "id": "rails",
+            "label": "Payment rails",
+            "points": 3,
+            "max": 10,
+            "detail": "Permit2, needs on-chain approval"
+          }
+        ],
+        "reasons": [
+          {
+            "rule": "method_label",
+            "kind": "info",
+            "message": "server labels method \"permit2-exact\"; Rifyuh normalises it to permit2 (some SDKs treat any non-\"permit2\" label as EIP-3009)"
+          },
+          {
+            "rule": "permit2_needs_approval",
+            "kind": "penalty",
+            "points": -3,
+            "message": "Permit2 route needs a prior on-chain token approval (one extra on-chain tx, costs gas)"
+          },
+          {
+            "rule": "yellow_security",
+            "kind": "penalty",
+            "points": -2.5,
+            "message": "Mintable Detected"
+          }
+        ],
+        "metrics": {
+          "spot": 0.9981044254469232,
+          "spotDevBps": 18.955745530767622,
+          "dexLow7d": 0.9974142385400554,
+          "dexHigh7d": 1.000259524177711,
+          "dexWorstWickBps": 25.857614599446023,
+          "dexWorstWickAt": "2026-12-03T12:00:00Z",
+          "dexLow24h": 0.9974142385400554,
+          "dexHigh24h": 1.0007022961650542,
+          "quoteMin7d": 0.9979109057756791,
+          "quoteMax7d": 0.9994145825475534,
+          "quoteWorstDevBps": 20.89094224320909,
+          "quoteWorstAt": "2026-12-03T11:45:00Z",
+          "liquidityUsd": 121333018.32081029,
+          "holders": 84994142,
+          "securityHits": [
+            "Mintable Detected"
+          ],
+          "securityLevel": "safe",
+          "securityUnavailable": false
+        }
+      }
+    ],
+    "ranking": [
+      2,
+      3,
+      6,
+      1,
+      0,
+      5,
+      4
+    ],
+    "dataSources": [
+      {
+        "assetId": "BASE_USDC",
+        "live": [],
+        "recorded": [
+          "/v1/dex/security/detail",
+          "/v1/dex/holders/count",
+          "/v1/dex/token",
+          "/v1/k-line/candles",
+          "/v3/cryptocurrency/quotes/historical"
+        ],
+        "missing": [],
+        "notes": [],
+        "via": {
+          "pro": [],
+          "keyless": []
+        },
+        "recordedAt": "2026-12-04T00:49:29.649Z"
+      },
+      {
+        "assetId": "BSC_USDT",
+        "live": [],
+        "recorded": [
+          "/v1/dex/holders/count",
+          "/v1/dex/security/detail",
+          "/v1/dex/token",
+          "/v1/k-line/candles",
+          "/v3/cryptocurrency/quotes/historical"
+        ],
+        "missing": [],
+        "notes": [],
+        "via": {
+          "pro": [],
+          "keyless": []
+        },
+        "recordedAt": "2026-12-04T00:50:29.606Z"
+      },
+      {
+        "assetId": "BSC_USDC",
+        "live": [],
+        "recorded": [
+          "/v1/dex/security/detail",
+          "/v1/k-line/candles",
+          "/v1/dex/holders/count",
+          "/v1/dex/token",
+          "/v3/cryptocurrency/quotes/historical"
+        ],
+        "missing": [],
+        "notes": [],
+        "via": {
+          "pro": [],
+          "keyless": []
+        },
+        "recordedAt": "2026-12-04T00:51:29.632Z"
+      },
+      {
+        "assetId": "BSC_USD1",
+        "live": [],
+        "recorded": [
+          "/v1/dex/holders/count",
+          "/v1/k-line/candles",
+          "/v1/dex/token",
+          "/v1/dex/security/detail",
+          "/v3/cryptocurrency/quotes/historical"
+        ],
+        "missing": [],
+        "notes": [],
+        "via": {
+          "pro": [],
+          "keyless": []
+        },
+        "recordedAt": "2026-12-04T00:52:29.437Z"
+      },
+      {
+        "assetId": "BSC_U",
+        "live": [],
+        "recorded": [
+          "/v1/k-line/candles",
+          "/v1/dex/security/detail",
+          "/v1/dex/holders/count",
+          "/v1/dex/token",
+          "/v3/cryptocurrency/quotes/historical"
+        ],
+        "missing": [],
+        "notes": [],
+        "via": {
+          "pro": [],
+          "keyless": []
+        },
+        "recordedAt": "2026-12-04T00:53:29.744Z"
+      }
+    ],
+    "cmcAccess": {
+      "keyConfigured": false,
+      "pro": 0,
+      "keyless": 0,
+      "recorded": 25
+    }
+  }
+}

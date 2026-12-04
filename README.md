@@ -167,9 +167,20 @@ tests/         vitest
 
 ## Receipts
 
+- **Live settled payment ($0.01 to CMC x402, Base USDC via EIP-3009), 2026-12-04 16:17 WAT (15:17 UTC):**
+  [BaseScan tx 0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e](https://basescan.org/tx/0xc902b82167a686be972eac8fa57b5236b905820f15769f26be54479b5fc7740e)
+  (Base block 66,035,487, status success). CMC returned HTTP 200 with `payment-response` settlement
+  `success: true`. Receipt: `docs/live-receipt.json` (also shown on the [live dashboard](https://rifyuh.vercel.app/#receipts)).
+  Receipt hash `0xa96a80b238233de325d9bb49d8434f3ed7c0b11bf56a542cfc254f0c89bb0a02`. `npm run verify` result:
+  receipt hash valid ✓, signature recovers to the payer ✓, on-chain tx success with a matching Transfer event
+  (0.01 USDC from `0xc355…7C1a` to CMC's receiver `0x3C5f…3eeA`) ✓. The payer balance went from 0.206566 to
+  0.196566 USDC; the payer holds no ETH because EIP-3009 settlement is gasless (CMC's relayer pays gas).
+  Note: the CLI payment run used the bundled CMC recordings for scoring (the Pro key is only configured on
+  Vercel); the choice was the same as the live dashboard's, Base USDC via EIP-3009 at 83/100.
+
 - `docs/dry-run-receipt.json`: a dry run against CMC's live x402 with the throwaway payer
   `0xc355A47bf686BA1C5999bC8059e90E6079537C1a`. It contains the EIP-3009 typed data, a signature that recovers to the payer,
-  the on-chain simulation (domain matches; balance 0 because the payer is not funded yet) and the receipt hash.
+  the on-chain simulation (domain matches; balance 0, recorded before funding) and the receipt hash.
   Verify with `npm run verify -- docs/dry-run-receipt.json`.
 
 ## License
